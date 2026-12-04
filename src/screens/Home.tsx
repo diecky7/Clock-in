@@ -32,10 +32,13 @@ function dayLabel(date: string): string {
 }
 
 type Row =
-  | { kind: 'entry'; id: string; date: string; sort: string; employer: string; service?: string; hours: string; paid: PayStatus; left?: string }
+  | { kind: 'entry'; id: string; date: string; sort: string; employer: string; times: string; service?: string; hours: string; paid: PayStatus; left?: string }
   | { kind: 'expense'; id: string; date: string; sort: string; description: string; amount: string; paid: PayStatus; left?: string }
 
 type PayStatus = 'open' | 'partial' | 'paid'
+
+/** "7:00 AM – 3:30 PM": when the shift started and ended. */
+const shiftTimes = (e: TimeEntry) => `${formatClock(e.start.slice(11, 16))} – ${formatClock(e.end.slice(11, 16))}`
 
 /** ✓ received, ◐ partly received; a blank of the same width keeps the numbers lined up. */
 function Paid({ on, left }: { on: PayStatus; left?: string }) {
@@ -77,7 +80,10 @@ function RowButton({ row, onOpen }: { row: Row; onOpen: () => void }) {
         <>
           <span className={`min-w-0 flex-1 ${dim}`}>
             <span className="block truncate">{row.employer}</span>
-            {row.service && <span className="block truncate text-sm text-muted">{row.service}</span>}
+            {/* The times are already the first line when one employer is chosen. */}
+            {(row.employer !== row.times || row.service) && (
+              <span className="block truncate text-sm text-muted">{[row.employer !== row.times && row.times, row.service].filter(Boolean).join(' · ')}</span>
+            )}
             {left}
           </span>
           <span className={`tabular-nums ${dim}`}>{row.hours}</span>
@@ -258,8 +264,9 @@ export default function Home({ initialDate }: { initialDate?: string }) {
         id: e.id,
         date: e.start.slice(0, 10),
         sort: e.start,
-        // One employer chosen: its name would repeat on every row, so show the shift times instead.
-        employer: who === ALL_EMPLOYERS ? (names.get(e.employerId) ?? 'Employer') : `${formatClock(e.start.slice(11, 16))} – ${formatClock(e.end.slice(11, 16))}`,
+        // One employer chosen: its name would repeat on every row, so the shift times take its place.
+        employer: who === ALL_EMPLOYERS ? (names.get(e.employerId) ?? 'Employer') : shiftTimes(e),
+        times: shiftTimes(e),
         ...(e.service ? { service: e.service } : {}),
         hours: formatDuration(shiftMinutes(e)),
         paid: status(e.id),

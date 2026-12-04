@@ -7,6 +7,11 @@ export interface Release {
 /** Newest first. Keep `package.json` version equal to the first entry. */
 export const CHANGELOG: Release[] = [
   {
+    version: '1.15.1',
+    date: '2026-12-04',
+    changes: ['Every row shows when the shift started and ended (7:00 AM – 3:30 PM), also under All employers'],
+  },
+  {
     version: '1.15.0',
     date: '2026-11-24',
     changes: [

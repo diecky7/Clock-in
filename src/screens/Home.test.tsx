@@ -270,6 +270,24 @@ describe('Home', () => {
     for (const name of ['Summary', 'Places', 'Export']) expect(screen.getByRole('button', { name })).toBeInTheDocument()
   })
 
+  it('every row shows when the shift started and ended: under the employer name, or as the name itself with one employer chosen', async () => {
+    await seed(false)
+    await repo.saveSettings({ ...(await repo.getSettings()), homeEmployer: 'all' })
+    const first = render(<Home initialDate="2026-10-07" />)
+    const list = await screen.findByRole('list', { name: 'This week' })
+    const row = within(list).getAllByRole('button')[0] // the newest: Fri Oct 9, 7:00 AM to 12:15 PM
+    expect(row).toHaveTextContent('Acme')
+    expect(row).toHaveTextContent('7:00 AM – 12:15 PM')
+    first.unmount()
+
+    await repo.saveSettings({ ...(await repo.getSettings()), homeEmployer: acme.id })
+    render(<Home initialDate="2026-10-07" />)
+    const one = within(await screen.findByRole('list', { name: 'This week' })).getAllByRole('button')[0]
+    expect(one).toHaveTextContent('7:00 AM – 12:15 PM')
+    expect(one).not.toHaveTextContent('Acme')
+    expect(one.textContent?.match(/7:00 AM/g)).toHaveLength(1) // not repeated on a second line
+  })
+
   it('an open row says it is not received; its menu has Edit and no View payment', async () => {
     await seed(false)
     const user = userEvent.setup()
@@ -381,7 +399,7 @@ describe('Home with Side job', () => {
     await repo.saveEntry({ id: 's1', employerId: 'side-job', start: '2026-10-06T18:00', end: '2026-10-06T19:00', breakMin: 0, rateCents: 4500, service: 'Gutter' })
     await repo.saveSettings({ ...(await repo.getSettings()), homeEmployer: 'all' })
     render(<Home initialDate="2026-10-07" />)
-    expect(await screen.findByText('Gutter')).toBeInTheDocument()
+    expect(await screen.findByText('6:00 PM – 7:00 PM · Gutter')).toBeInTheDocument()
     expect(screen.getByText('Side job')).toBeInTheDocument()
   })
 })
