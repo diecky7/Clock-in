@@ -67,9 +67,11 @@ export default function PaymentDialog({
         ['Expected', formatUSD(p.expectedCents)],
         ...(partial
           ? [['Left after this', formatUSD(Math.max(0, -diff))] as [string, string]]
-          : diff !== 0
-            ? [['Difference', diff < 0 ? `−${formatUSD(-diff)} accepted` : `+${formatUSD(diff)}`] as [string, string]]
-            : []),
+          : diff < 0
+            ? [['Difference', `−${formatUSD(-diff)} accepted`] as [string, string]]
+            : diff > 0
+              ? [['Bonus', `+${formatUSD(diff)}`] as [string, string]]
+              : []),
       ]
   return (
     <Modal label="Payment received" onClose={onClose}>

@@ -227,6 +227,20 @@ describe('Home', () => {
     expect(await repo.listPayments()).toHaveLength(1)
   })
 
+  it('To receive is everything he owes, on every date, not only the weeks in view', async () => {
+    await seed()
+    await repo.saveEntry(shift('t6', '12', '15:00', 3000)) // $240, the week after
+    const user = userEvent.setup()
+    render(<Home initialDate="2026-10-14" />)
+    const list = await screen.findByRole('list', { name: 'This week' })
+    expect(within(list).getAllByRole('button')).toHaveLength(1) // only the shift of this week is listed…
+    await user.click(await screen.findByRole('button', { name: /^To receive \$1,655\.50/ })) // …but $1,415.50 + $240.00 are owed
+    const open = await screen.findByRole('dialog', { name: 'Still to receive' })
+    expect(within(open).getByText('$1,655.50')).toBeInTheDocument()
+    expect(within(open).getByText('Acme')).toBeInTheDocument()
+    expect(within(within(open).getByRole('list', { name: 'Open' })).getAllByRole('listitem')).toHaveLength(1)
+  })
+
   it('tapping a received row opens a menu with its status and View payment', async () => {
     await seed(false)
     await repo.savePayment({ id: 'p1', date: '2026-10-09', entryIds: ['t1'], expenseIds: [], expectedCents: 24000, receivedCents: 24000,

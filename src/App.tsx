@@ -38,14 +38,7 @@ function Screens() {
     case '/entry/:id':
       return <EntryForm key={route.params.id} id={route.params.id} />
     case '/payment/new':
-      return (
-        <PaymentForm
-          key={`${route.params.period ?? ''}${route.params.from ?? ''}${route.params.employer ?? ''}`}
-          period={(['week', 'biweek', 'month'] as const).find((k) => k === route.params.period)}
-          from={route.params.from}
-          employer={route.params.employer}
-        />
-      )
+      return <PaymentForm key={route.params.employer ?? ''} employer={route.params.employer} />
     case '/expense/new':
       return <ExpenseForm key="new" />
     case '/expense/:id':

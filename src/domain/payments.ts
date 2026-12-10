@@ -92,3 +92,83 @@ export function allocateOldestFirst(items: { id: string; owed: number }[], cents
   }
   return out
 }
+
+/** One entry or expense that still has money owed on it. */
+export interface OwedItem {
+  kind: 'entry' | 'expense'
+  id: string
+  /** Day it belongs to (YYYY-MM-DD). */
+  date: string
+  employerId: string
+  /** Exact cents still owed. */
+  owed: number
+  /** Exact cents it is worth in all. */
+  value: number
+}
+
+/** Everything that is still owed, oldest first (same day: shifts before expenses, then by start time). */
+export function owedItems(entries: TimeEntry[], expenses: Expense[], values: Map<string, number>, states: Map<string, ItemState>): OwedItem[] {
+  const owed = (id: string) => states.get(id)?.remaining ?? values.get(id) ?? 0
+  const rows: (OwedItem & { sort: string })[] = [
+    ...entries.map((e) => ({ kind: 'entry' as const, id: e.id, date: e.start.slice(0, 10), employerId: e.employerId, owed: owed(e.id), value: values.get(e.id) ?? 0, sort: e.start })),
+    ...expenses.map((x) => ({ kind: 'expense' as const, id: x.id, date: x.date, employerId: x.employerId, owed: owed(x.id), value: x.amountCents, sort: `${x.date}T~` })),
+  ]
+  return rows
+    .filter((r) => r.owed > EPS)
+    // Plain comparison, not localeCompare: collation would put the "~" that ends an expense's key before digits.
+    .sort((a, b) => (a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .map(({ sort: _sort, ...r }) => r)
+}
+
+/** What one employer owes in all, in whole cents (rounded once, the way every screen shows it). */
+export function owedCentsOf(items: OwedItem[]): number {
+  return Math.round(items.reduce((s, i) => s + i.owed, 0))
+}
+
+/** What the given employer owes in all, in whole cents; with no employer, the sum over everyone who owes. */
+export function balanceCents(items: OwedItem[], employerId?: string): number {
+  const by = new Map<string, OwedItem[]>()
+  for (const i of items) if (!employerId || i.employerId === employerId) by.set(i.employerId, [...(by.get(i.employerId) ?? []), i])
+  return [...by.values()].reduce((s, list) => s + owedCentsOf(list), 0)
+}
+
+/** What one payment from one employer does to what he owes. */
+export interface PaymentPlan {
+  /** Exact cents applied to each item it reaches. */
+  allocations: Record<string, number>
+  /** The items it reaches, oldest first. */
+  touched: OwedItem[]
+  /** What the employer owed before this payment, in whole cents. */
+  owedCents: number
+  /** Still owed afterwards, as the screens will show it (0 when it settles everything). */
+  left: number
+  /** Money beyond everything owed: a bonus. */
+  bonus: number
+}
+
+/**
+ * Applies `cents` received from one employer to what he owes, oldest first, until the money runs out.
+ * `items` must be that employer's open items, oldest first. Whatever is left afterwards stays owed; whatever is
+ * beyond everything owed is a bonus.
+ */
+export function planPayment(items: OwedItem[], cents: number): PaymentPlan {
+  const owedCents = owedCentsOf(items)
+  if (cents >= owedCents) {
+    return { allocations: Object.fromEntries(items.map((i) => [i.id, i.owed])), touched: items, owedCents, left: 0, bonus: cents - owedCents }
+  }
+  const allocations: Record<string, number> = {}
+  let money = cents
+  for (const i of items) {
+    // Under half a cent of money is not worth spilling onto the next item.
+    if (money <= EPS) break
+    const a = Math.min(money, i.owed)
+    allocations[i.id] = a
+    money -= a
+  }
+  // Still owed afterwards, counted exactly as Home will count it: an item with half a cent or less left is paid.
+  const left = Math.round(items.reduce((s, i) => {
+    const r = i.owed - (allocations[i.id] ?? 0)
+    return s + (r > EPS ? r : 0)
+  }, 0))
+  return { allocations, touched: items.filter((i) => allocations[i.id] !== undefined), owedCents, left, bonus: 0 }
+}

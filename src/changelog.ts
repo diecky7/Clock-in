@@ -7,6 +7,16 @@ export interface Release {
 /** Newest first. Keep `package.json` version equal to the first entry. */
 export const CHANGELOG: Release[] = [
   {
+    version: '1.16.0',
+    date: '2026-12-10',
+    changes: [
+      'Receive payment is now one employer at a time: pick who paid and type the amount, with no boxes to tick',
+      'The money pays off what he owes from the oldest day forward; what is not covered stays owed for the next payment',
+      'More than he owed is recorded as a bonus, with no question asked',
+      'To receive on Home is now everything he owes on every date, the same figure the payment form starts from',
+    ],
+  },
+  {
     version: '1.15.1',
     date: '2026-12-04',
     changes: ['Every row shows when the shift started and ended (7:00 AM – 3:30 PM), also under All employers'],

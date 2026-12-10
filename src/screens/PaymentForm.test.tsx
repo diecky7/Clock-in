@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { resetDbForTests } from '../data/db'
@@ -6,6 +6,7 @@ import * as repo from '../data/repo'
 import type { Employer } from '../domain/types'
 import { dismissUndo } from '../undo'
 import PaymentForm from './PaymentForm'
+import { DATA_CHANGED } from '../undo'
 
 const acme: Employer = { id: 'e1', name: 'Acme', overtimeEnabled: false, archived: false, rates: [{ from: '2026-01-01', cents: 3000 }] }
 const bay: Employer = { ...acme, id: 'e2', name: 'Bay' }
@@ -27,98 +28,144 @@ beforeEach(async () => {
   dismissUndo()
 })
 
+async function pay(user: ReturnType<typeof userEvent.setup>, amount: string, method: 'Cash' | 'Zelle' = 'Cash') {
+  await user.type(screen.getByLabelText('Amount received'), amount)
+  await user.click(screen.getByRole('button', { name: method }))
+}
+
 describe('PaymentForm', () => {
-  it('lists only the week and employer chosen, all ticked; Full fills in the expected amount', async () => {
+  it('asks who paid and shows what each one owes; there is nothing to tick', async () => {
     await seed()
     const user = userEvent.setup()
-    render(<PaymentForm period="week" from="2026-10-04" employer="e1" />)
-    const boxes = await screen.findAllByRole('checkbox')
-    expect(boxes).toHaveLength(3) // t1, t2, x1 — not Bay, not next week
-    expect(screen.getByLabelText('Amount received')).toHaveValue('$495.00')
-    await user.click(boxes[1]) // un-tick Tue
-    expect(screen.getByLabelText('Amount received')).toHaveValue('$255.00')
+    render(<PaymentForm />)
+    const group = await screen.findByRole('radiogroup', { name: 'Who paid' })
+    // Acme: 3 shifts of $240 and a $15 expense, across two weeks. Bay: one $120 shift.
+    expect(within(group).getByRole('radio', { name: /Acme/ })).toHaveTextContent('$735.00')
+    expect(within(group).getByRole('radio', { name: /Bay/ })).toHaveTextContent('$120.00')
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(within(group).getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true)
+    await user.type(screen.getByLabelText('Amount received'), '10000')
     await user.click(screen.getByRole('button', { name: 'Cash' }))
     await user.click(screen.getByRole('button', { name: /^Save/ }))
-    await waitFor(async () => expect(await repo.listPayments()).toHaveLength(1))
-    const [p] = await repo.listPayments()
-    expect(p).toMatchObject({ kind: 'full', entryIds: ['t1'], expenseIds: ['x1'], expectedCents: 25500, receivedCents: 25500, method: 'cash', allocations: { t1: 24000, x1: 1500 } })
-  })
-
-  it('Full with less needs the Accept box; then everything is settled', async () => {
-    await seed()
-    const user = userEvent.setup()
-    render(<PaymentForm period="week" from="2026-10-04" employer="e1" />)
-    await screen.findAllByRole('checkbox')
-    const amount = screen.getByLabelText('Amount received')
-    await user.clear(amount)
-    await user.type(amount, '49000')
-    await user.click(screen.getByRole('button', { name: 'Cash' }))
-    await user.click(screen.getByRole('button', { name: /^Save/ }))
-    expect(screen.getByText('Tick “Accept $5.00 less”, or choose Partial')).toBeInTheDocument()
+    expect(screen.getByText('Choose who paid')).toBeInTheDocument()
     expect(await repo.listPayments()).toHaveLength(0)
-    await user.click(screen.getByRole('checkbox', { name: 'Accept $5.00 less' }))
-    await user.click(screen.getByRole('button', { name: /^Save/ }))
-    await waitFor(async () => expect(await repo.listPayments()).toHaveLength(1))
-    expect((await repo.listPayments())[0]).toMatchObject({ kind: 'full', receivedCents: 49000, allocations: { t1: 24000, t2: 24000, x1: 1500 } })
   })
 
-  it('Partial pays the oldest first, and the rest comes back next time', async () => {
+  it('opened for one employer, that one is already chosen; with only one owing, so is he', async () => {
+    await seed()
+    const first = render(<PaymentForm employer="e2" />)
+    expect(await screen.findByRole('radio', { name: /Bay/ })).toBeChecked()
+    first.unmount()
+    await repo.deleteEntry('b1')
+    render(<PaymentForm />)
+    expect(await screen.findByRole('radio', { name: /Acme/ })).toBeChecked()
+    expect(screen.queryByRole('radio', { name: /Bay/ })).not.toBeInTheDocument()
+  })
+
+  it('less than owed pays the oldest first and the rest stays owed, with no box to tick', async () => {
     await seed()
     const user = userEvent.setup()
-    const first = render(<PaymentForm period="week" from="2026-10-04" employer="e1" />)
-    await screen.findAllByRole('checkbox')
-    await user.click(screen.getByRole('button', { name: 'Partial' }))
-    expect(screen.getByLabelText('Amount received')).toHaveValue('')
-    await user.type(screen.getByLabelText('Amount received'), '30000')
-    expect(screen.getByText('$195.00')).toBeInTheDocument() // left to receive
-    await user.click(screen.getByRole('button', { name: 'Cash' }))
+    const first = render(<PaymentForm employer="e1" />)
+    await screen.findByRole('radio', { name: /Acme/ })
+    await pay(user, '30000') // $300 of $735
+    expect(screen.getByText('Left to receive').nextSibling).toHaveTextContent('$435.00')
+    expect(screen.getByText('Pays off, oldest first').nextSibling).toHaveTextContent(/Oct 5.*Oct 6/)
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^Save/ }))
     await waitFor(async () => expect(await repo.listPayments()).toHaveLength(1))
-    // Mon $240 paid, Tue gets $60 of $240, the expense (Wed) nothing.
-    expect((await repo.listPayments())[0]).toMatchObject({ kind: 'partial', entryIds: ['t1', 't2'], expenseIds: [], allocations: { t1: 24000, t2: 6000 } })
+    // Mon $240 paid, Tue gets $60 of $240; nothing else is touched.
+    expect((await repo.listPayments())[0]).toMatchObject({
+      kind: 'partial', method: 'cash', expectedCents: 73500, receivedCents: 30000, entryIds: ['t1', 't2'], expenseIds: [],
+      allocations: { t1: 24000, t2: 6000 },
+    })
     first.unmount()
 
-    render(<PaymentForm period="week" from="2026-10-04" employer="e1" />)
-    expect(await screen.findAllByRole('checkbox')).toHaveLength(2) // Tue (rest) and the expense
-    expect(screen.getByText('$180.00')).toBeInTheDocument()
-    expect(screen.getByText('of $240.00')).toBeInTheDocument()
-    expect(screen.getByLabelText('Amount received')).toHaveValue('$195.00')
-  })
-
-  it('Full → Partial → Full brings the expected amount back; more than expected also needs a tick', async () => {
-    await seed()
-    const user = userEvent.setup()
-    render(<PaymentForm period="week" from="2026-10-04" employer="e1" />)
-    await screen.findAllByRole('checkbox')
-    await user.click(screen.getByRole('button', { name: 'Partial' }))
-    await user.click(screen.getByRole('button', { name: 'Full' }))
-    const amount = screen.getByLabelText('Amount received')
-    expect(amount).toHaveValue('$495.00')
-    await user.type(amount, '0') // one digit too many: $4,950.00
+    // Next time he owes $435.00 and the oldest is paid first again, across weeks.
+    render(<PaymentForm employer="e1" />)
+    expect(await screen.findByRole('radio', { name: /Acme/ })).toHaveTextContent('$435.00')
+    await user.click(screen.getByRole('button', { name: 'Use $435.00, all of it' }))
+    expect(screen.getByLabelText('Amount received')).toHaveValue('$435.00')
     await user.click(screen.getByRole('button', { name: 'Cash' }))
     await user.click(screen.getByRole('button', { name: /^Save/ }))
-    expect(screen.getByText('Tick “Accept $4,455.00 more” if that\'s right')).toBeInTheDocument()
+    await waitFor(async () => expect(await repo.listPayments()).toHaveLength(2))
+    const second = (await repo.listPayments()).find((p) => p.entryIds.includes('t3'))!
+    expect(second).toMatchObject({ kind: 'full', expectedCents: 43500, receivedCents: 43500, entryIds: ['t2', 't3'], expenseIds: ['x1'] })
+    expect(second.allocations).toEqual({ t2: 18000, x1: 1500, t3: 24000 })
+  })
+
+  it('more than owed is a bonus: nothing is asked and everything is settled', async () => {
+    await seed()
+    const user = userEvent.setup()
+    render(<PaymentForm employer="e1" />)
+    await screen.findByRole('radio', { name: /Acme/ })
+    await pay(user, '80000') // $800 against $735
+    expect(screen.getByText('Bonus').nextSibling).toHaveTextContent('+$65.00')
+    expect(screen.queryByText('Left to receive')).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Save/ }))
+    await waitFor(async () => expect(await repo.listPayments()).toHaveLength(1))
+    expect((await repo.listPayments())[0]).toMatchObject({
+      kind: 'full', expectedCents: 73500, receivedCents: 80000, allocations: { t1: 24000, t2: 24000, x1: 1500, t3: 24000 },
+    })
+  })
+
+  it('needs an amount and a way of paying', async () => {
+    await seed()
+    const user = userEvent.setup()
+    render(<PaymentForm employer="e1" />)
+    await screen.findByRole('radio', { name: /Acme/ })
+    await user.click(screen.getByRole('button', { name: /^Save/ }))
+    expect(screen.getByText('Enter the amount received')).toBeInTheDocument()
+    expect(screen.getByText('Choose how you were paid')).toBeInTheDocument()
     expect(await repo.listPayments()).toHaveLength(0)
   })
 
-  it('Partial cannot be the whole amount', async () => {
+  it('what was already received is not owed any more', async () => {
+    await seed()
+    await repo.savePayment({ id: 'p', date: '2026-10-09', entryIds: ['t1'], expenseIds: [], expectedCents: 24000, receivedCents: 24000, method: 'cash', keepShortfall: false, kind: 'full', allocations: { t1: 24000 }, createdAt: 1 })
+    render(<PaymentForm employer="e1" />)
+    expect(await screen.findByRole('radio', { name: /Acme/ })).toHaveTextContent('$495.00')
+  })
+
+  it('follows what is owed when it changes under the form (an Undo of a payment)', async () => {
+    await seed()
+    const p = { id: 'p', date: '2026-10-09', entryIds: ['t1'], expenseIds: [], expectedCents: 24000, receivedCents: 24000, method: 'cash' as const, keepShortfall: false, kind: 'full' as const, allocations: { t1: 24000 }, createdAt: 1 }
+    await repo.savePayment(p)
+    render(<PaymentForm employer="e1" />)
+    expect(await screen.findByRole('radio', { name: /Acme/ })).toHaveTextContent('$495.00')
+    await repo.deletePayment('p')
+    act(() => {
+      window.dispatchEvent(new Event(DATA_CHANGED))
+    })
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Acme/ })).toHaveTextContent('$735.00'))
+  })
+
+  it('money is planned from what is stored when saving, never onto what was received meanwhile', async () => {
     await seed()
     const user = userEvent.setup()
-    render(<PaymentForm period="week" from="2026-10-04" employer="e1" />)
-    await screen.findAllByRole('checkbox')
-    await user.click(screen.getByRole('button', { name: 'Partial' }))
-    await user.type(screen.getByLabelText('Amount received'), '49500')
-    await user.click(screen.getByRole('button', { name: 'Cash' }))
+    render(<PaymentForm employer="e1" />)
+    await screen.findByRole('radio', { name: /Acme/ })
+    // Monday was received somewhere else after the form opened.
+    await repo.savePayment({ id: 'p', date: '2026-10-09', entryIds: ['t1'], expenseIds: [], expectedCents: 24000, receivedCents: 24000, method: 'cash', keepShortfall: false, kind: 'full', allocations: { t1: 24000 }, createdAt: 1 })
+    await pay(user, '10000')
     await user.click(screen.getByRole('button', { name: /^Save/ }))
-    expect(screen.getByText('That covers it all: choose Full')).toBeInTheDocument()
+    await waitFor(async () => expect(await repo.listPayments()).toHaveLength(2))
+    const mine = (await repo.listPayments()).find((x) => x.id !== 'p')!
+    expect(mine.allocations).toEqual({ t2: 10000 })
+    expect(mine.entryIds).toEqual(['t2'])
+  })
+
+  it('says so when nobody owes anything', async () => {
+    render(<PaymentForm />)
+    expect(await screen.findByText('Nothing left to receive')).toBeInTheDocument()
   })
 
   it('Zelle needs a real account; a new name asks before creating it', async () => {
     await seed()
     const user = userEvent.setup()
-    render(<PaymentForm period="week" from="2026-10-04" employer="e1" />)
-    await screen.findAllByRole('checkbox')
-    await user.click(screen.getByRole('button', { name: 'Zelle' }))
+    render(<PaymentForm employer="e1" />)
+    await screen.findByRole('radio', { name: /Acme/ })
+    await pay(user, '49500', 'Zelle')
     await user.click(screen.getByRole('button', { name: /^Save/ }))
     expect(screen.getByText('Choose the account')).toBeInTheDocument()
 
@@ -143,30 +190,14 @@ describe('PaymentForm', () => {
   it('a typed existing name (any case) is that account, never a new one', async () => {
     await seed()
     const user = userEvent.setup()
-    render(<PaymentForm period="week" from="2026-10-04" employer="e1" />)
-    await screen.findAllByRole('checkbox')
-    await user.click(screen.getByRole('button', { name: 'Zelle' }))
+    render(<PaymentForm employer="e1" />)
+    await screen.findByRole('radio', { name: /Acme/ })
+    await pay(user, '10000', 'Zelle')
     await user.type(screen.getByRole('combobox'), 'bank of america')
     await user.click(screen.getByRole('button', { name: /^Save/ }))
     await waitFor(async () => expect(await repo.listPayments()).toHaveLength(1))
     expect((await repo.listPayments())[0].accountId).toBe('a2')
     expect((await repo.getSettings()).accounts).toHaveLength(2)
-  })
-
-  it('items already received are not offered again', async () => {
-    await seed()
-    await repo.savePayment({ id: 'p', date: '2026-10-09', entryIds: ['t1'], expenseIds: [], expectedCents: 24000, receivedCents: 24000, method: 'cash', keepShortfall: false, kind: 'full', allocations: { t1: 24000 }, createdAt: 1 })
-    render(<PaymentForm period="week" from="2026-10-04" employer="e1" />)
-    expect(await screen.findAllByRole('checkbox')).toHaveLength(2)
-  })
-
-  it('shows the same two weeks as Home for the chosen employer', async () => {
-    await seed()
-    await repo.saveEmployer({ ...acme, biweeklyStart: '2026-10-11' })
-    await repo.saveSettings({ ...(await repo.getSettings()), biweeklyStart: '2026-10-04' })
-    render(<PaymentForm period="biweek" from="2026-10-11" employer="e1" />)
-    expect(await screen.findByText('Oct 11 – 24')).toBeInTheDocument()
-    expect(await screen.findAllByRole('checkbox')).toHaveLength(1) // only t3 (Oct 12)
   })
 
   it('two quick creates of the same name make one account', async () => {

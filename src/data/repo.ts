@@ -1,7 +1,7 @@
 import { shiftMinutes } from '../domain/time'
 import { placeKey, shortAddress } from '../location/address'
 import { SIDE_JOB } from '../domain/employers'
-import { itemStates, itemValues } from '../domain/payments'
+import { itemStates, itemValues, owedItems, type OwedItem } from '../domain/payments'
 import type { Account, Employer, Expense, Payment, Place, Settings, TimeEntry } from '../domain/types'
 import {
   getDb,
@@ -358,6 +358,21 @@ export async function unpaidBefore(date: string): Promise<{ entries: TimeEntry[]
   // What is still owed on each (partly received ones included).
   const itemCents = Object.fromEntries([...entries, ...expenses].map((i) => [i.id, owed(i.id)]))
   return { entries, expenses, itemCents }
+}
+
+/** Everything that is still owed to him, from every employer and every date, oldest first. */
+export async function listOwedItems(): Promise<OwedItem[]> {
+  const db = await getDb()
+  const [entries, expenses, employers, payments, s] = await Promise.all([
+    db.getAll(STORE_ENTRIES),
+    db.getAll(STORE_EXPENSES),
+    listEmployers(),
+    listPayments(),
+    getSettings(),
+  ])
+  // Overtime depends on the whole work week, so every entry takes part in the values.
+  const values = itemValues(entries, expenses, employers, s.weekStartsOn)
+  return owedItems(entries, expenses, values, itemStates(values, payments))
 }
 
 /** Last day that has an entry or expense ('' when there is nothing). */

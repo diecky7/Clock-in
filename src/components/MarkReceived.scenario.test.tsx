@@ -99,7 +99,8 @@ it('Home after marking: old weeks all ✓, the week of Nov 9 untouched', async (
     expectedCents: cents, receivedCents: cents, method: 'marked', keepShortfall: false, kind: 'full', allocations: u.itemCents, createdAt: 3 })
 
   const first = render(<Home initialDate="2026-11-04" />)
-  expect(await screen.findByText('All received')).toBeInTheDocument()
+  // Everything in view is received; "To receive" is the whole balance, so it still counts the weeks from Nov 9.
+  expect(await screen.findByText(/^To receive \$/)).toBeInTheDocument()
   const rows = within(screen.getByRole('list', { name: 'This week' })).getAllByRole('button')
   expect(rows.every((r) => r.textContent?.endsWith('Received'))).toBe(true)
   first.unmount()

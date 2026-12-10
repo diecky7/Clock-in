@@ -10,7 +10,7 @@ import { computeWeek } from '../domain/pay'
 import { formatClock, formatDuration, shiftMinutes } from '../domain/time'
 import { today } from '../domain/today'
 import type { Account, Employer, Expense, Payment, TimeEntry } from '../domain/types'
-import { itemStates, itemValues, toReceiveCents } from '../domain/payments'
+import { balanceCents, itemStates, itemValues, type OwedItem } from '../domain/payments'
 import PaymentDialog from '../components/PaymentDialog'
 import OpenDialog from '../components/OpenDialog'
 import type { ListedItem } from '../components/ItemRows'
@@ -117,6 +117,8 @@ export default function Home({ initialDate }: { initialDate?: string }) {
   const [entries, setEntries] = useState<TimeEntry[]>([])
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [payments, setPayments] = useState<Payment[]>([])
+  // Everything still owed to him, on every date: the balance the Receive payment form works from.
+  const [owedAll, setOwedAll] = useState<OwedItem[]>([])
   const [accounts, setAccounts] = useState<Account[]>([])
   // Every payment that touched the row tapped (newest first) and which one is shown.
   const [viewing, setViewing] = useState<{ list: Payment[]; i: number } | null>(null)
@@ -154,17 +156,19 @@ export default function Home({ initialDate }: { initialDate?: string }) {
       // Whole work weeks around the period, so overtime is judged on the full week.
       const wFrom = weekStartOf(start, weekStartsOn)
       const wTo = addDays(weekStartOf(end, weekStartsOn), 6)
-      const [emps, ents, exps, pays, s] = await Promise.all([
+      const [emps, ents, exps, pays, s, owedNow] = await Promise.all([
         repo.listEmployers(),
         repo.listEntriesBetween(wFrom, wTo),
         repo.listExpensesBetween(start, end),
         repo.listPayments(),
         repo.getSettings(),
+        repo.listOwedItems(),
       ])
       setEmployers(emps)
       setEntries(ents)
       setExpenses(exps)
       setPayments(pays)
+      setOwedAll(owedNow)
       setAccounts(s.accounts ?? [])
       setLoadedFor(k)
     },
@@ -237,10 +241,8 @@ export default function Home({ initialDate }: { initialDate?: string }) {
     const st = states.get(id)
     return st?.status === 'partial' ? { left: formatUSD(Math.round(st.remaining)) } : {}
   }
-  const toReceive = useMemo(
-    () => toReceiveCents([...shown.map((e) => e.id), ...mine.expenses.map((x) => x.id)], states),
-    [states, shown, mine],
-  )
+  // What he owes in all, on every date: the same figure the Receive payment form starts from.
+  const toReceive = useMemo(() => balanceCents(owedAll, who === ALL_EMPLOYERS ? undefined : who), [owedAll, who])
   // Everything still owed in the period: open items and the rest of partly received ones.
   const open = useMemo<ListedItem[]>(() => {
     const owed = (id: string) => states.get(id)?.remaining ?? 0
@@ -358,7 +360,7 @@ export default function Home({ initialDate }: { initialDate?: string }) {
       <section aria-label="Balance" className="mt-2 text-center">
         <p className="text-6xl font-semibold tabular-nums tracking-tight">{formatUSD(summary.totalCents)}</p>
         <p className="mt-2 text-base text-muted">{detail}</p>
-        {settled && rows.length > 0 &&
+        {settled && (toReceive > 0 || rows.length > 0) &&
           (toReceive > 0 ? (
             <button type="button" onClick={() => setShowOpen(true)} className="mx-auto mt-1 flex min-h-11 items-center gap-1 rounded-full px-3 text-base font-medium">
               To receive {formatUSD(toReceive)}
@@ -423,18 +425,19 @@ export default function Home({ initialDate }: { initialDate?: string }) {
       {choosing && (
         <NewChoiceSheet
           onClose={() => setChoosing(false)}
-          paymentPath={`/payment/new?period=${kind}&from=${from}${who === ALL_EMPLOYERS ? '' : `&employer=${who}`}`}
+          paymentPath={who === ALL_EMPLOYERS ? '/payment/new' : `/payment/new?employer=${who}`}
         />
       )}
       {showOpen && (
         <OpenDialog
           items={open}
           toReceiveCents={toReceive}
+          whoLabel={who === ALL_EMPLOYERS ? 'All employers' : (employers.find((e) => e.id === who)?.name ?? '')}
           periodLabel={periodLabel(kind, from)}
           onClose={() => setShowOpen(false)}
           onReceive={() => {
             setShowOpen(false)
-            navigate(`/payment/new?period=${kind}&from=${from}${who === ALL_EMPLOYERS ? '' : `&employer=${who}`}`)
+            navigate(who === ALL_EMPLOYERS ? '/payment/new' : `/payment/new?employer=${who}`)
           }}
         />
       )}
