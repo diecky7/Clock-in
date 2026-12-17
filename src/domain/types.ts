@@ -32,6 +32,8 @@ export interface TimeEntry {
   breakMin: number
   rateCents: number
   place?: Place
+  /** Other addresses worked the same day, in order (the first one is `place`). */
+  morePlaces?: Place[]
   /** Side jobs only: what was done / for whom. */
   service?: string
 }
@@ -48,6 +50,8 @@ export interface Settings {
   weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6
   schedule: DaySchedule[]
   recentPlaces: Place[]
+  /** How many recent addresses a new entry lists (0–10). Default 2. */
+  recentAddressCount?: number
   /** Ask which address to use when a new entry starts this close to a saved one. 0 = off, default 500. */
   nearbyFeet?: number
   /** Employer of the last saved entry or expense; pre-selected for the next one. */

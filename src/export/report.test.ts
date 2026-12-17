@@ -87,6 +87,11 @@ describe('buildReportModel', () => {
     expect(build().days[1].detail).toBeUndefined()
     expect(build().days).toHaveLength(5)
   })
+  it('a day at several addresses lists them all, in order', () => {
+    const several = [{ ...entries[0], morePlaces: [{ lat: 2, lon: 2, label: '9 Oak Ave' }, { lat: 3, lon: 3, label: '4 Pine Rd' }] }, ...entries.slice(1)]
+    const w = computeWeek({ weekStart, entries: several, expenses, employers: [emp] }).byEmployer[0]
+    expect(buildReportModel(w, emp, weekStart, { ...defaultOptions }).days[0].detail).toBe('30 min break · 12 Main St · 9 Oak Ave · 4 Pine Rd')
+  })
   it('addresses / timesAndBreak off remove those parts', () => {
     expect(build({ addresses: false }).days[0].detail).toBe('30 min break')
     const d = build({ timesAndBreak: false }).days[0]

@@ -18,6 +18,7 @@ import { rateOn } from '../domain/rates'
 import { today } from '../domain/today'
 import type { Employer, Settings as SettingsData } from '../domain/types'
 import { DEFAULT_NEARBY_FT } from '../location/distance'
+import { MAX_RECENT_ADDRESSES, recentAddressCount } from '../location/recents'
 import { navigate } from '../router'
 import { DATA_CHANGED, offerUndo } from '../undo'
 
@@ -181,6 +182,21 @@ export default function Settings() {
                 </button>
               )}
             </div>
+          </div>
+          <div className={`${rowCls} ${divider} py-2`}>
+            <label htmlFor="recent-count">Recent addresses in a new entry</label>
+            <select
+              id="recent-count"
+              className={`${inputCls} !w-auto`}
+              value={recentAddressCount(settings)}
+              onChange={(ev) => void patch({ recentAddressCount: Number(ev.target.value) })}
+            >
+              {Array.from({ length: MAX_RECENT_ADDRESSES + 1 }, (_, n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
           </div>
           <div className={`${rowCls} ${divider} py-2`}>
             <label htmlFor="nearby">Ask about saved address within</label>

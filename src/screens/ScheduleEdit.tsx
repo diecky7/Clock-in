@@ -43,7 +43,7 @@ export default function ScheduleEdit() {
 
   return (
     <Screen title="Default schedule" back="/settings">
-      <p className="mb-4 mt-2 text-base text-muted">New entries start with these times.</p>
+      <p className="mb-4 mt-2 text-base text-muted">New entries start with these times. When you log today, Out is the current time to the nearest 30 minutes.</p>
 
       <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-surface p-4">
         <DateTimeField

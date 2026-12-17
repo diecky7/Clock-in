@@ -8,13 +8,15 @@ import { Field, PrimaryButton, Screen, inputCls } from '../components/ui'
 import * as repo from '../data/repo'
 import { ALL_EMPLOYERS, activeEmployers, SIDE_JOB_ID, defaultEmployerId, homeEmployerFor, isSideJob } from '../domain/employers'
 import { rateOn } from '../domain/rates'
-import { formatDuration, shiftMinutes, validateShift } from '../domain/time'
-import { today } from '../domain/today'
+import { formatClock, formatDuration, shiftMinutes, validateShift } from '../domain/time'
+import type { GapChoice } from '../domain/merge'
+import { roundedNow, today } from '../domain/today'
 import type { Employer, Place, Settings, TimeEntry } from '../domain/types'
 import { addDays } from '../domain/weeks'
 import { getCurrentPosition, reverseGeocode, searchAddress } from '../location/geocode'
 import { copyText, placeKey, shortAddress } from '../location/address'
 import { DEFAULT_NEARBY_FT, formatDistance, nearestWithin } from '../location/distance'
+import { recentAddressCount } from '../location/recents'
 import { navigate } from '../router'
 import { offerUndo } from '../undo'
 
@@ -34,7 +36,12 @@ function defaultsFor(date: string, settings: Settings) {
   const day = settings.schedule[new Date(y, m - 1, d).getDay()] ?? settings.schedule.find(Boolean) ?? repo.DEFAULT_DAY
   const start = `${date}T${day.in}`
   const sameDayEnd = `${date}T${day.out}`
-  const end = sameDayEnd > start ? sameDayEnd : `${addDays(date, 1)}T${day.out}`
+  let end = sameDayEnd > start ? sameDayEnd : `${addDays(date, 1)}T${day.out}`
+  // Logging today: Out is the time it is now, to the nearest 30 minutes (when that is after In).
+  if (date === today()) {
+    const now = roundedNow()
+    if (now > start) end = now
+  }
   return { start, end, breakMin: day.breakMin }
 }
 
@@ -45,6 +52,8 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
   const [employers, setEmployers] = useState<Employer[]>([])
   const [settings, setSettings] = useState<Settings | null>(null)
   const [allPlaces, setAllPlaces] = useState<Place[]>([])
+  // Where he worked most recently, newest day first (the "Recent addresses" list).
+  const [lastWorked, setLastWorked] = useState<Place[]>([])
   const [existing, setExisting] = useState<TimeEntry | null>(null)
 
   const [employerId, setEmployerId] = useState('')
@@ -54,6 +63,8 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
   const [end, setEnd] = useState('')
   const [breakText, setBreakText] = useState('0')
   const [place, setPlace] = useState<Place | null>(null)
+  // The other addresses of a day at several jobs (the first one is `place`).
+  const [more, setMore] = useState<Place[]>([])
   const [outTouched, setOutTouched] = useState(false)
   const [service, setService] = useState('')
   const [rateCents, setRateCents] = useState<number | null>(null)
@@ -62,10 +73,13 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
   const [sideChosen, setSideChosen] = useState(false)
   // Generated once, so a retry after a failed save cannot create a second entry.
   const newId = useRef(crypto.randomUUID())
+  const busy = useRef(false)
 
   const [errors, setErrors] = useState<{ start?: string; end?: string; brk?: string; rate?: string }>({})
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
+  // A second job today with time between it and the earlier one: he says how that time counts.
+  const [ask, setAsk] = useState<{ gap: number; target: TimeEntry; before: boolean } | null>(null)
 
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -79,7 +93,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
     let alive = true
     void (async () => {
       const [all, s, lists] = await Promise.all([repo.listEmployers(), repo.getSettings(), repo.listPlacesAndServices()])
-      const { places, services: svc } = lists
+      const { places, lastWorked: worked, services: svc } = lists
       const entry = editing ? ((await repo.getEntry(id)) ?? null) : null
       if (!alive) return
       if (editing && !entry) {
@@ -91,6 +105,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
       setEmployers(choices)
       setSettings(s)
       setAllPlaces(places)
+      setLastWorked(worked)
       setServices(svc)
       setExisting(entry)
       setRateCents(entry && isSideJob(entry.employerId) ? entry.rateCents : (s.sideJobRateCents ?? null))
@@ -100,6 +115,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
         setEnd(entry.end)
         setBreakText(String(entry.breakMin))
         setPlace(entry.place ?? null)
+        setMore(entry.morePlaces ?? [])
         setService(entry.service ?? '')
         setOutTouched(true)
       } else {
@@ -117,6 +133,18 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
       alive = false
     }
   }, [id, editing, initialDate])
+
+  // Coming back to the app later in the day: an Out nobody touched follows the clock.
+  useEffect(() => {
+    if (!ready || editing || missing || outTouched) return
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || !DATETIME.test(start) || start.slice(0, 10) !== today()) return
+      const now = roundedNow()
+      if (now > start) setEnd(now)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [ready, editing, missing, outTouched, start])
 
   // Once the user picks, drags or clears the address, the automatic GPS fix must not overwrite it.
   const userChose = useRef(false)
@@ -185,10 +213,15 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
   }, [query])
 
   function changeStart(v: string) {
+    const before = start
     setStart(v)
-    if (!outTouched && DATETIME.test(v) && DATETIME.test(end)) {
-      // Keep Out on the same day as In, with its time of day.
-      const date = v.slice(0, 10)
+    if (outTouched || !DATETIME.test(v)) return
+    const date = v.slice(0, 10)
+    if (settings && date !== before.slice(0, 10)) {
+      // Another day: Out follows that day's schedule (only today gets the current time).
+      setEnd(defaultsFor(date, settings).end)
+    } else if (DATETIME.test(end)) {
+      // Same day, another In: keep Out's time of day.
       const time = end.slice(11)
       setEnd(`${date}T${time}` > v ? `${date}T${time}` : `${addDays(date, 1)}T${time}`)
     }
@@ -210,7 +243,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
     ? `Save · ${formatDuration(shiftMinutes(shift))}${sideJob && rateOk ? ` · ${formatUSD(Math.round((shiftMinutes(shift) * rateCents) / 60))}` : ''}`
     : 'Save'
 
-  async function save() {
+  async function save(gap?: GapChoice) {
     const next: typeof errors = {}
     if (!DATETIME.test(start)) next.start = 'Enter a date and time'
     if (!DATETIME.test(end)) next.end = 'Enter a date and time'
@@ -222,8 +255,10 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
     if (sideJob && !rateOk) next.rate = 'Enter a valid rate'
     setErrors(next)
     const employer = employers.find((e) => e.id === employerId)
-    if (next.start || next.end || next.brk || next.rate || !employer || saving) return
+    // One save at a time: `saving` is state, so a very fast second tap can still see the old value.
+    if (next.start || next.end || next.brk || next.rate || !employer || saving || busy.current) return
 
+    busy.current = true
     setSaving(true)
     setSaveError('')
     const date = start.slice(0, 10)
@@ -232,6 +267,9 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
     const latest = sideJob ? await repo.latestSideJobEntry().catch(() => undefined) : undefined
     const remember = sideJob && (!existing || !isSideJob(existing.employerId) || latest?.id === existing.id)
     const cleanService = service.trim().slice(0, MAX_SERVICE)
+    // Removing the first address of a several-job day makes the next one the first.
+    const main = place ?? more[0] ?? null
+    const rest = place ? more : more.slice(1)
     const entry: TimeEntry = {
       id: existing?.id ?? newId.current,
       employerId,
@@ -240,19 +278,33 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
       breakMin: brk,
       rateCents: sideJob ? rateCents! : keepRate ? existing.rateCents : rateOn(employer, date),
       ...(sideJob && cleanService ? { service: cleanService } : {}),
-      ...(place ? { place: { ...place, label: shortAddress(place.label) } } : {}),
+      ...(main ? { place: { ...main, label: shortAddress(main.label) } } : {}),
+      ...(rest.length ? { morePlaces: rest } : {}),
     }
     try {
-      await repo.saveEntry(entry)
+      // A new entry for today joins the day's earlier one of the same employer: one record per day.
+      const join = !existing && !sideJob && date === today()
+      let result: repo.NewEntryResult = { kind: 'saved' }
+      if (existing) await repo.saveEntry(entry)
+      else result = await repo.saveNewEntry(entry, { join, gap })
+      if (result.kind === 'ask') {
+        setAsk({ gap: result.gap, target: result.target, before: entry.end <= result.target.start })
+        return
+      }
+      setAsk(null)
       await repo.rememberEmployer(employerId)
       if (remember) await repo.saveSettings({ ...(await repo.getSettings()), sideJobRateCents: rateCents! }).catch(() => undefined)
       if (place) await repo.addRecentPlace(place).catch(() => undefined)
       const prev = existing
-      offerUndo(prev ? 'Entry updated' : 'Entry added', () => (prev ? repo.saveEntry(prev) : repo.deleteEntry(entry.id)))
+      if (result.kind === 'merged') {
+        const before = result.prev
+        offerUndo("Added to today's entry", () => repo.saveEntry(before))
+      } else offerUndo(prev ? 'Entry updated' : 'Entry added', () => (prev ? repo.saveEntry(prev) : repo.deleteEntry(entry.id)))
       navigate('/')
     } catch {
       setSaveError("Couldn't save. Free some space on your iPhone and try again.")
     } finally {
+      busy.current = false
       setSaving(false)
     }
   }
@@ -289,7 +341,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
     )
   }
 
-  const recents = allPlaces.slice(0, 8)
+  const recents = lastWorked.slice(0, settings ? recentAddressCount(settings) : 0)
   const q = query.trim().toLowerCase()
   const saved = q ? allPlaces.filter((p) => p.label.toLowerCase().includes(q)).slice(0, 4) : []
   const list = q ? [...saved, ...suggestions.filter((s) => !saved.some((p) => placeKey(p.label) === placeKey(s.label)))] : recents
@@ -408,7 +460,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
         )}
         <div className="mt-3">
           <Suspense fallback={<div className="h-60 w-full rounded-2xl bg-surface" />}>
-            <MapPicker value={place} onChange={setPlaceByUser} fallback={recents[0] ?? null} />
+            <MapPicker value={place} onChange={setPlaceByUser} fallback={lastWorked[0] ?? allPlaces[0] ?? null} />
           </Suspense>
         </div>
         {place && (
@@ -435,6 +487,26 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
             </div>
           </div>
         )}
+        {more.length > 0 && (
+          <div className="mt-2">
+            <p className="text-sm text-muted">Also worked at</p>
+            <ul aria-label="Other addresses" className="mt-1">
+              {more.map((p, i) => (
+                <li key={`${p.label}-${i}`} className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 truncate text-sm">{shortAddress(p.label)}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${shortAddress(p.label)}`}
+                    onClick={() => setMore((all) => all.filter((_, n) => n !== i))}
+                    className="min-h-11 shrink-0 px-2 text-sm text-muted"
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {saveError && (
@@ -447,6 +519,26 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
           {saveLabel}
         </PrimaryButton>
       </div>
+      {ask && (
+        <Modal label="Time between jobs" onClose={() => setAsk(null)}>
+          <h2 className="px-2 pt-1 text-center text-xl font-semibold">Time between jobs</h2>
+          <p className="mt-2 px-2 text-center text-base text-muted">
+            Today's entry is {formatClock(ask.target.start.slice(11))} – {formatClock(ask.target.end.slice(11))}. This job {ask.before ? 'ends' : 'starts'}{' '}
+            {formatDuration(ask.gap)} {ask.before ? 'before it' : 'later'}. How should that time count?
+          </p>
+          <div className="mt-4 grid gap-2">
+            <button type="button" disabled={saving} className="min-h-12 rounded-full bg-accent px-4 font-semibold text-accent-fg" onClick={() => void save('work')}>
+              Count as work
+            </button>
+            <button type="button" disabled={saving} className="min-h-12 rounded-full border border-border px-4 font-semibold" onClick={() => void save('break')}>
+              Count as break
+            </button>
+            <button type="button" className="min-h-12 px-4 text-base text-muted" onClick={() => setAsk(null)}>
+              Cancel
+            </button>
+          </div>
+        </Modal>
+      )}
       {nearby && (
         <Modal label="Saved address nearby" onClose={() => setNearby(null)}>
           <h2 className="px-2 pt-1 text-center text-xl font-semibold">Saved address nearby</h2>

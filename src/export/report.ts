@@ -1,5 +1,6 @@
 import type { Employer, TimeEntry } from '../domain/types'
 import { shortAddress } from '../location/address'
+import { placesOf } from '../location/recents'
 import type { EmployerWeek } from '../domain/pay'
 import { formatDuration, shiftMinutes } from '../domain/time'
 import { formatUSD } from '../domain/money'
@@ -81,7 +82,7 @@ export function buildReportModel(
       if (e.service) parts.push(e.service) // before break and address; the PDF cuts the long line with an ellipsis
     }
     if (o.timesAndBreak && e.breakMin > 0) parts.push(`${e.breakMin} min break`)
-    if (o.addresses && e.place?.label) parts.push(shortAddress(e.place.label))
+    if (o.addresses) for (const p of placesOf(e)) if (p.label) parts.push(shortAddress(p.label))
     const day: ReportDay = { label: dateLabel(e.start.split('T')[0]), hours: formatDuration(shiftMinutes(e)) }
     if (o.timesAndBreak) day.times = `${timeLabel(e.start)} – ${timeLabel(e.end)}`
     if (parts.length) day.detail = parts.join(' · ')

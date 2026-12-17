@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { resetDbForTests } from '../data/db'
 import * as repo from '../data/repo'
-import { fixPlaceZip, setZipLoader } from './zip'
+import { fixPlaceZip, loadState, setZipLoader } from './zip'
 
 beforeAll(() => {
   setZipLoader(async (st) => JSON.parse(readFileSync(`public/zips/${st}.json`, 'utf8')))
@@ -62,5 +62,25 @@ describe('ZIP check', () => {
     expect((await repo.getSettings()).recentPlaces[0].label).toBe('54 Nell Rd, Revere, MA 02151')
     expect((await repo.getEntry('t'))?.place?.label).toBe('54 Nell Rd, Revere, MA 02151')
     expect(await repo.repairZips()).toBe(0) // idempotent
+  })
+
+  it('repairZips never overwrites an entry that was saved while it was checking', async () => {
+    const bad = { lat: 42.4206, lon: -71.0115, label: '54 Nell Rd, Revere, MA 01251' }
+    const e = { id: 't', employerId: 'e', start: '2026-10-06T07:00', end: '2026-10-06T15:00', breakMin: 0, rateCents: 3000, place: bad }
+    await repo.saveEntry(e)
+    // The ZIP list loads slowly; the clock out is edited meanwhile.
+    const real = loadState
+    setZipLoader(async (st) => {
+      await repo.saveEntry({ ...e, end: '2026-10-06T17:30' })
+      return real(st)
+    })
+    try {
+      await repo.repairZips()
+    } finally {
+      setZipLoader(real)
+    }
+    const now = await repo.getEntry('t')
+    expect(now?.end).toBe('2026-10-06T17:30')
+    expect(now?.place?.label).toBe('54 Nell Rd, Revere, MA 02151')
   })
 })

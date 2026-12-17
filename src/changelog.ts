@@ -7,6 +7,17 @@ export interface Release {
 /** Newest first. Keep `package.json` version equal to the first entry. */
 export const CHANGELOG: Release[] = [
   {
+    version: '1.17.0',
+    date: '2026-12-17',
+    changes: [
+      "A second job today for the same employer joins the day's entry; with time between the jobs it asks whether that time counts as work or as a break",
+      'A day can hold several addresses; the PDF, Places and Edit show all of them',
+      'For today, Out starts as the current time rounded to the nearest 30 minutes (In stays your default start)',
+      'Settings: choose how many recent addresses a new entry lists (0 to 10, default 2); the list shows where you worked last',
+      'Fixes: a ZIP check can no longer overwrite a clock out saved at the same time, and a fast double tap on Save saves once',
+    ],
+  },
+  {
     version: '1.16.0',
     date: '2026-12-10',
     changes: [

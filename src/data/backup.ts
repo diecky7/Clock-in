@@ -75,6 +75,7 @@ const validEntry = (r: unknown): r is TimeEntry =>
   isObj(r) && isStr(r.id) && isStr(r.employerId) && r.employerId !== '' &&
   isDateTime(r.start) && isDateTime(r.end) && isCents(r.breakMin) && isCents(r.rateCents) &&
   (r.place === undefined || validPlace(r.place)) &&
+  (r.morePlaces === undefined || (isArr(r.morePlaces) && r.morePlaces.every(validPlace))) &&
   (r.service === undefined || isStr(r.service))
 const validExpense = (r: unknown): r is Expense =>
   isObj(r) && isStr(r.id) && isStr(r.employerId) && isDate(r.date) && isStr(r.description) &&

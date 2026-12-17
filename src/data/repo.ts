@@ -1,5 +1,7 @@
 import { shiftMinutes } from '../domain/time'
 import { placeKey, shortAddress } from '../location/address'
+import { lastWorkedPlaces, placesOf } from '../location/recents'
+import { gapMinutes, mergeDay, mergeTarget, type GapChoice } from '../domain/merge'
 import { SIDE_JOB } from '../domain/employers'
 import { itemStates, itemValues, owedItems, type OwedItem } from '../domain/payments'
 import type { Account, Employer, Expense, Payment, Place, Settings, TimeEntry } from '../domain/types'
@@ -62,9 +64,9 @@ export async function latestSideJobEntry(): Promise<TimeEntry | undefined> {
 }
 
 /** Address list and service suggestions for the entry form, from one pass over the entries. */
-export async function listPlacesAndServices(): Promise<{ places: Place[]; services: string[] }> {
+export async function listPlacesAndServices(): Promise<{ places: Place[]; lastWorked: Place[]; services: string[] }> {
   const [settings, entries] = await Promise.all([getSettings(), (await getDb()).getAll(STORE_ENTRIES)])
-  return { places: placesFrom(settings, entries), services: servicesFrom(entries) }
+  return { places: placesFrom(settings, entries), lastWorked: lastWorkedPlaces(entries, settings), services: servicesFrom(entries) }
 }
 
 export async function listEntriesBetween(fromDate: string, toDate: string): Promise<TimeEntry[]> {
@@ -81,6 +83,48 @@ export async function saveEntry(e: TimeEntry): Promise<void> {
 }
 export async function deleteEntry(id: string): Promise<void> {
   await (await getDb()).delete(STORE_ENTRIES, id)
+}
+
+/** What saving a new entry did. */
+export type NewEntryResult =
+  | { kind: 'saved' }
+  /** It joined an earlier entry of the same day; `prev` is that entry as it was, for Undo. */
+  | { kind: 'merged'; merged: TimeEntry; prev: TimeEntry }
+  /** It would join an earlier entry with time in between: nothing was written, he must say how to count the gap. */
+  | { kind: 'ask'; gap: number; target: TimeEntry }
+
+/**
+ * Saves a new entry. With `join`, one of the same employer and day (not a side job, not touched by a payment) takes
+ * it in: one record per day. All in one transaction, so a double tap or a second tab cannot add it twice.
+ */
+export async function saveNewEntry(e: TimeEntry, opts: { join: boolean; gap?: GapChoice }): Promise<NewEntryResult> {
+  const db = await getDb()
+  const tx = db.transaction([STORE_ENTRIES, STORE_PAYMENTS], 'readwrite')
+  const entries = tx.objectStore(STORE_ENTRIES)
+  if (opts.join) {
+    const date = e.start.slice(0, 10)
+    const sameDay = await entries.index('start').getAll(IDBKeyRange.bound(`${date}T00:00`, `${date}T\uffff`))
+    const touched = new Set<string>()
+    for (const p of await tx.objectStore(STORE_PAYMENTS).getAll()) {
+      p.entryIds.forEach((id) => touched.add(id))
+      Object.keys(p.allocations ?? {}).forEach((id) => touched.add(id))
+    }
+    const target = mergeTarget(sameDay, e, touched)
+    if (target) {
+      const gap = gapMinutes(target, e)
+      if (gap > 0 && !opts.gap) {
+        await tx.done
+        return { kind: 'ask', gap, target }
+      }
+      const merged = mergeDay(target, e, opts.gap ?? 'work')
+      await entries.put(merged)
+      await tx.done
+      return { kind: 'merged', merged, prev: target }
+    }
+  }
+  await entries.put(e)
+  await tx.done
+  return { kind: 'saved' }
 }
 
 export async function listExpensesBetween(fromDate: string, toDate: string): Promise<Expense[]> {
@@ -194,7 +238,7 @@ function placesFrom(settings: Settings, entries: TimeEntry[]): Place[] {
     }
   }
   settings.recentPlaces.forEach(add)
-  entries.sort((a, b) => b.start.localeCompare(a.start)).forEach((e) => add(e.place))
+  entries.sort((a, b) => b.start.localeCompare(a.start)).forEach((e) => placesOf(e).forEach(add))
   return all
 }
 
@@ -215,13 +259,14 @@ export interface PlaceHistory extends Omit<EmployerVisits, 'employerId' | 'first
 
 /** How often, when and for whom you worked at an address (matched by its label). */
 export async function placeHistory(label: string): Promise<PlaceHistory> {
-  const entries = (await (await getDb()).getAll(STORE_ENTRIES)).filter((e) => e.place && placeKey(e.place.label) === placeKey(label))
+  const entries = (await (await getDb()).getAll(STORE_ENTRIES)).filter((e) => placesOf(e).some((p) => placeKey(p.label) === placeKey(label)))
   const byId = new Map<string, EmployerVisits>()
   for (const e of entries) {
     const date = e.start.slice(0, 10)
     const v = byId.get(e.employerId) ?? { employerId: e.employerId, times: 0, minutes: 0, first: date, last: date }
     v.times += 1
-    v.minutes += shiftMinutes(e)
+    // A day at several addresses can't be split between them: it counts as a visit to each, with no hours.
+    if (!e.morePlaces?.length) v.minutes += shiftMinutes(e)
     if (date < v.first) v.first = date
     if (date > v.last) v.last = date
     byId.set(e.employerId, v)
@@ -236,24 +281,63 @@ export async function placeHistory(label: string): Promise<PlaceHistory> {
   }
 }
 
-/** Re-checks every saved ZIP against the USPS list (fixes wrong ZIPs that came from map data). */
+/**
+ * Re-checks every saved ZIP against the USPS list (fixes wrong ZIPs that came from map data).
+ * The lookups can take a while, so each fix is written onto what is stored at that moment: an edit saved in
+ * the meantime is never overwritten, and a place that changed meanwhile is left alone.
+ */
 export async function repairZips(): Promise<number> {
   const { safeFixZip } = await import('../location/zip')
   let changed = 0
-  const s = await getSettings()
-  const recentPlaces = await Promise.all(s.recentPlaces.map(safeFixZip))
-  if (recentPlaces.some((p, i) => p !== s.recentPlaces[i])) {
-    changed += recentPlaces.filter((p, i) => p !== s.recentPlaces[i]).length
-    await saveSettings({ ...s, recentPlaces })
+
+  const saved = (await getSettings()).recentPlaces
+  const fixedBook = new Map<string, Place>()
+  for (const p of saved) {
+    const fixed = await safeFixZip(p)
+    if (fixed !== p) fixedBook.set(placeKey(p.label), fixed)
   }
+  if (fixedBook.size) {
+    const s = await getSettings()
+    let n = 0
+    const recentPlaces = s.recentPlaces.map((x) => {
+      const f = fixedBook.get(placeKey(x.label))
+      if (!f) return x
+      n++
+      return f
+    })
+    if (n) {
+      changed += n
+      await saveSettings({ ...s, recentPlaces })
+    }
+  }
+
   const db = await getDb()
   for (const e of await db.getAll(STORE_ENTRIES)) {
-    if (!e.place) continue
-    const place = await safeFixZip(e.place)
-    if (place !== e.place) {
-      changed++
-      await db.put(STORE_ENTRIES, { ...e, place })
+    const fixed = new Map<string, Place>()
+    for (const p of placesOf(e)) {
+      const f = await safeFixZip(p)
+      if (f !== p) fixed.set(placeKey(p.label), f)
     }
+    if (!fixed.size) continue
+    const tx = db.transaction(STORE_ENTRIES, 'readwrite')
+    const now = await tx.store.get(e.id)
+    if (now) {
+      // Only the addresses that are still the ones that were checked; anything else was edited meanwhile.
+      let n = 0
+      const swap = (p: Place): Place => {
+        const f = fixed.get(placeKey(p.label))
+        if (!f) return p
+        n++
+        return f
+      }
+      const place = now.place ? swap(now.place) : undefined
+      const morePlaces = now.morePlaces?.map(swap)
+      if (n) {
+        await tx.store.put({ ...now, ...(place ? { place } : {}), ...(morePlaces ? { morePlaces } : {}) })
+        changed += n
+      }
+    }
+    await tx.done
   }
   return changed
 }

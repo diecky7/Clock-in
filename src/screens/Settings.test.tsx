@@ -141,6 +141,18 @@ describe('Settings nearby distance', () => {
   })
 })
 
+describe('Settings recent addresses', () => {
+  it('offers 0 to 10, starts at 2 and saves the choice', async () => {
+    const user = userEvent.setup()
+    render(<Settings />)
+    const select = await screen.findByLabelText('Recent addresses in a new entry')
+    expect(select).toHaveValue('2')
+    expect(Array.from(select.querySelectorAll('option')).map((o) => o.value)).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'])
+    await user.selectOptions(select, '5')
+    await waitFor(async () => expect((await repo.getSettings()).recentAddressCount).toBe(5))
+  })
+})
+
 describe('ScheduleEdit', () => {
   it('shows one set of times and saves a day toggled off as null', async () => {
     const user = userEvent.setup()

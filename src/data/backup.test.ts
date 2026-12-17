@@ -137,6 +137,20 @@ describe('backup', () => {
     await expectRejectedUnchanged(blob({ ...validDoc(), entries: [bad] }))
   })
 
+  it('keeps the extra addresses of a several-job day, and rejects a malformed one', async () => {
+    const day: TimeEntry = { ...entry('t1'), place: { lat: 1, lon: 2, label: 'A' }, morePlaces: [{ lat: 3, lon: 4, label: 'B' }] }
+    const doc = { ...validDoc(), entries: [day] }
+    await importBackup(blob(doc))
+    expect((await (await getDb()).get('entries', 't1'))?.morePlaces).toEqual([{ lat: 3, lon: 4, label: 'B' }])
+    await expectRejectedUnchanged(blob({ ...validDoc(), entries: [{ ...day, morePlaces: [{ label: 5 }] }] }))
+    await expectRejectedUnchanged(blob({ ...validDoc(), entries: [{ ...day, morePlaces: 'B' }] }))
+  })
+
+  it('an older backup without the recent-address setting restores fine', async () => {
+    await importBackup(blob(validDoc()))
+    expect((await (await getDb()).get('settings', SETTINGS_KEY))?.recentAddressCount).toBeUndefined()
+  })
+
   it('rejects an entry with a date-only start', async () => {
     await expectRejectedUnchanged(blob({ ...validDoc(), entries: [{ ...entry('t9'), start: '2026-10-05' }] }))
   })

@@ -10,6 +10,7 @@ import { ALL_EMPLOYERS } from '../domain/employers'
 import { anchorFor, PERIOD_KINDS, PERIOD_WORDS, periodEnd, periodLabel, periodStart, shiftPeriod, type PeriodKind } from '../domain/periods'
 import { defaultOptions, type ReportOptions } from '../export/options'
 import { renderPdf } from '../export/pdf'
+import { placesOf } from '../location/recents'
 import { buildReportModel } from '../export/report'
 import type { WeekSummary } from '../domain/pay'
 
@@ -119,7 +120,7 @@ export default function Export({
       overtimePay: splits.filter((s) => s.overtimeMinutes > 0).length,
       expenses: selected.reduce((n, r) => n + r.expenses.length, 0),
       hourlyRate: shifts.length,
-      addresses: shifts.filter((e) => e.place?.label).length,
+      addresses: shifts.filter((e) => placesOf(e).some((p) => p.label)).length,
       timesAndBreak: shifts.length,
     }
     return c
