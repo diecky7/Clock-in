@@ -1,7 +1,8 @@
 import { DATA_CHANGED, offerUndo } from '../undo'
 import { useEffect, useRef, useState } from 'react'
 import Modal from '../components/Modal'
-import { CopyIcon, FoldedMapIcon, NavArrowIcon, RoutePinIcon } from '../components/icons'
+import { CopyIcon } from '../components/icons'
+import MapAppIcon from '../components/MapAppIcon'
 import { Screen, inputCls } from '../components/ui'
 import * as repo from '../data/repo'
 import { copyAddress, copyText, decimalCoords, dmsCoords, fullAddress, placeKey, shortAddress } from '../location/address'
@@ -9,8 +10,6 @@ import { directionLinks } from '../location/directions'
 import { reverseGeocode } from '../location/geocode'
 import { formatDate, formatDuration } from '../domain/time'
 import type { Employer, Place } from '../domain/types'
-
-const APP_ICON = { 'Apple Maps': FoldedMapIcon, 'Google Maps': RoutePinIcon, Waze: NavArrowIcon } as const
 
 type Row = [label: string, value: string | undefined]
 
@@ -94,7 +93,6 @@ function DirectionsDialog({
 
         <div className="grid grid-cols-3 gap-2">
           {directionLinks(place).map((l, i) => {
-            const Icon = APP_ICON[l.name]
             return (
               <a
                 key={l.name}
@@ -102,9 +100,9 @@ function DirectionsDialog({
                 href={l.href}
                 onClick={onClose}
                 aria-label={l.name}
-                className="grid h-16 place-content-center justify-items-center gap-1 rounded-2xl bg-bg"
+                className="grid h-20 place-content-center justify-items-center gap-1 rounded-2xl bg-bg"
               >
-                <Icon />
+                <MapAppIcon name={l.name} />
                 <span className="text-[11px] leading-none text-muted">{l.name.split(' ')[0]}</span>
               </a>
             )

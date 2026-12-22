@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal'
-import { FoldedMapIcon, NavArrowIcon, RoutePinIcon } from './icons'
+import MapAppIcon from './MapAppIcon'
 import { inputCls, PrimaryButton } from './ui'
 import type { NextJob } from '../domain/types'
 import { copyText, placeKey, shortAddress } from '../location/address'
 import { directionLinks } from '../location/directions'
 import { searchAddress } from '../location/geocode'
-
-const APP_ICON = { 'Apple Maps': FoldedMapIcon, 'Google Maps': RoutePinIcon, Waze: NavArrowIcon } as const
 
 /**
  * The one address of the next job, from the schedule he gets the day before: open it in a map app, change it or
@@ -114,10 +112,9 @@ export default function NextJobDialog({
           </p>
           <div className="grid grid-cols-3 gap-2">
             {directionLinks(job).map((l) => {
-              const Icon = APP_ICON[l.name]
               return (
-                <a key={l.name} href={l.href} onClick={onClose} aria-label={l.name} className="grid h-16 place-content-center justify-items-center gap-1 rounded-2xl bg-bg">
-                  <Icon />
+                <a key={l.name} href={l.href} onClick={onClose} aria-label={l.name} className="grid h-20 place-content-center justify-items-center gap-1 rounded-2xl bg-bg">
+                  <MapAppIcon name={l.name} />
                   <span className="text-[11px] leading-none text-muted">{l.name.split(' ')[0]}</span>
                 </a>
               )
