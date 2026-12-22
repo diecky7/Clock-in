@@ -310,10 +310,10 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
   }
 
   const title = editing ? 'Edit entry' : 'New entry'
-  if (!ready) return <Screen title={title} back="/">{null}</Screen>
+  if (!ready) return <Screen title={title} back="/" backLabel="Cancel">{null}</Screen>
   if (missing) {
     return (
-      <Screen title={title} back="/">
+      <Screen title={title} back="/" backLabel="Cancel">
         <p className="mt-2 text-muted">This entry no longer exists.</p>
       </Screen>
     )
@@ -322,7 +322,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
   const noRealEmployer = !employers.some((e) => !isSideJob(e.id))
   if (noRealEmployer && !existing && !fixedEmployer && !sideChosen) {
     return (
-      <Screen title={title} back="/">
+      <Screen title={title} back="/" backLabel="Cancel">
         <p className="mt-2 text-muted">Add an employer first.</p>
         <button type="button" onClick={() => navigate('/settings/employer/new')} className="mt-2 min-h-11 w-full rounded-full bg-accent font-semibold text-accent-fg">
           Add employer
@@ -347,14 +347,14 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
   const list = q ? [...saved, ...suggestions.filter((s) => !saved.some((p) => placeKey(p.label) === placeKey(s.label)))] : recents
 
   return (
-    <Screen title={title} back="/">
+    <Screen title={title} back="/" backLabel="Cancel">
       {fixedEmployer ? (
         <div className="mt-1 flex items-center justify-between gap-3">
           <p className="min-w-0 truncate text-base text-muted">
             For <span className="font-semibold text-fg">{employers.find((e) => e.id === employerId)?.name ?? 'Employer'}</span>
           </p>
           {activeEmployers(employers).length > 1 && (
-            <button type="button" className="-my-2 min-h-11 shrink-0 rounded-full px-3 text-base font-medium" onClick={() => setFixedEmployer(false)}>
+            <button type="button" className="-my-2 min-h-11 shrink-0 rounded-full px-3 text-base font-semibold text-soft" onClick={() => setFixedEmployer(false)}>
               Change
             </button>
           )}
@@ -413,8 +413,8 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
         />
       </Field>
 
-      <div className="mt-2">
-        <span className="mb-1 block text-sm text-muted">Location</span>
+      <div className="mt-5">
+        <span className="label">Location</span>
         <div className="relative">
           <input
             aria-label="Address"
@@ -449,7 +449,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
           type="button"
           onClick={() => void useGps()}
           disabled={gpsBusy}
-          className="mt-2 min-h-11 rounded-full border border-border px-4 text-sm font-medium disabled:opacity-50"
+          className="pill mt-2 disabled:opacity-50"
         >
           {gpsBusy ? 'Finding you…' : 'Use my location'}
         </button>

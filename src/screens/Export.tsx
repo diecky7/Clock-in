@@ -158,7 +158,7 @@ export default function Export({
     }
   }
 
-  const row = 'flex min-h-11 items-center justify-between gap-3 border-t border-border px-4 first:border-t-0'
+  const row = 'flex min-h-row items-center justify-between gap-3 px-3.5'
 
   return (
     <Screen title="Export" back="/">

@@ -1,3 +1,4 @@
+import { AddIcon, CalendarIcon, CardIcon, CheckIcon, Chevron, ClockIcon, ExportIcon, HistoryPinIcon, ImportIcon, PersonIcon, TargetIcon, UpdateIcon } from '../components/icons'
 import Modal from '../components/Modal'
 import MarkReceivedDialog from '../components/MarkReceivedDialog'
 import DateTimeField from '../components/DateTimeField'
@@ -33,8 +34,8 @@ const NEARBY_OPTIONS = [
   { ft: 5280, label: '1 mi' },
 ]
 
-const rowCls = 'flex min-h-11 w-full items-center justify-between gap-3 px-4 text-left text-base'
-const divider = 'border-t border-border first:border-t-0'
+const rowCls = 'flex min-h-row w-full items-center gap-2 px-3.5 text-left text-base font-medium'
+const valueCls = 'font-normal text-muted'
 
 export function scheduleSummary(s: SettingsData): string {
   const on = s.schedule.filter(Boolean).length
@@ -113,41 +114,48 @@ export default function Settings() {
     <Screen title="Settings" back="/">
       <PersistenceNote />
       <Section title="App">
-        <div className={divider}>
+        <div>
           <button type="button" className={rowCls} onClick={() => void updateApp()}>
-            <span>Update app</span>
-            <span className="text-muted" aria-label={`Version ${APP_VERSION}`}>v{APP_VERSION}</span>
+            <UpdateIcon />
+            <span className="flex-1">Update app</span>
+            <span className={valueCls} aria-label={`Version ${APP_VERSION}`}>v{APP_VERSION}</span>
           </button>
         </div>
       </Section>
       <Section title="Employers">
         {activeEmployers(employers).filter((e) => !isSideJob(e.id)).map((e) => (
-          <div key={e.id} className={divider}>
+          <div key={e.id}>
             <button type="button" className={rowCls} onClick={() => navigate(`/settings/employer/${e.id}`)}>
-              <span>{e.name}</span>
-              <span className="text-muted">{formatUSD(rateOn(e, now))}/h</span>
+              <PersonIcon />
+              <span className="min-w-0 flex-1 truncate">{e.name}</span>
+              <span className={valueCls}>{formatUSD(rateOn(e, now))}/h</span>
+              <Chevron />
             </button>
           </div>
         ))}
-        <div className={divider}>
-          <button type="button" className={`${rowCls} font-medium`} onClick={() => navigate('/settings/employer/new')}>
-            Add employer
+        <div>
+          <button type="button" className={rowCls} onClick={() => navigate('/settings/employer/new')}>
+            <AddIcon />
+            <span className="text-soft">Add employer</span>
           </button>
         </div>
       </Section>
 
       {settings && (
         <Section title="Work">
-          <div className={divider}>
+          <div>
             <button type="button" className={rowCls} onClick={() => navigate('/settings/schedule')}>
-              <span>Default schedule</span>
-              <span className="text-muted">{scheduleSummary(settings)}</span>
+              <ClockIcon />
+              <span className="flex-1">Default schedule</span>
+              <span className={valueCls}>{scheduleSummary(settings)}</span>
+              <Chevron />
             </button>
           </div>
-          <div className={`${rowCls} ${divider} py-1`}>
-            <div>
+          <div className={`${rowCls} py-[3px]`}>
+            <CalendarIcon />
+            <div className="flex-1">
               <label htmlFor="week-start">Week starts on</label>
-              <p className="text-sm text-muted">Ends on {DAYS[(settings.weekStartsOn + 6) % 7]}</p>
+              <p className="text-sm font-normal text-muted">Ends on {DAYS[(settings.weekStartsOn + 6) % 7]}</p>
             </div>
             <select
               id="week-start"
@@ -162,7 +170,7 @@ export default function Settings() {
               ))}
             </select>
           </div>
-          <div className={`${divider} px-4 pb-1`}>
+          <div className="px-3.5 pb-1 pt-2.5">
             <DateTimeField
               type="date"
               label="Biweekly period starts on"
@@ -183,8 +191,9 @@ export default function Settings() {
               )}
             </div>
           </div>
-          <div className={`${rowCls} ${divider} py-1`}>
-            <label htmlFor="recent-count">Recent addresses in a new entry</label>
+          <div className={`${rowCls} py-[3px]`}>
+            <HistoryPinIcon />
+            <label className="flex-1" htmlFor="recent-count">Recent addresses in a new entry</label>
             <select
               id="recent-count"
               className={`${inputCls} !w-auto`}
@@ -198,8 +207,9 @@ export default function Settings() {
               ))}
             </select>
           </div>
-          <div className={`${rowCls} ${divider} py-1`}>
-            <label htmlFor="nearby">Ask about saved address within</label>
+          <div className={`${rowCls} py-[3px]`}>
+            <TargetIcon />
+            <label className="flex-1" htmlFor="nearby">Ask about saved address within</label>
             <select
               id="nearby"
               className={`${inputCls} !w-auto`}
@@ -219,12 +229,13 @@ export default function Settings() {
       {settings && (settings.accounts ?? []).length > 0 && (
         <Section title="Accounts">
           {(settings.accounts ?? []).map((a) => (
-            <div key={a.id} className={`${rowCls} ${divider}`}>
-              <span className="truncate">{a.name}</span>
+            <div key={a.id} className={rowCls}>
+              <CardIcon />
+              <span className="min-w-0 flex-1 truncate">{a.name}</span>
               <button
                 type="button"
                 aria-label={`Delete ${a.name}`}
-                className="min-h-11 shrink-0 px-2 text-base text-danger"
+                className="min-h-row shrink-0 px-2 text-base text-danger"
                 onClick={() => {
                   void (async () => {
                     const before = settings.accounts ?? []
@@ -242,14 +253,18 @@ export default function Settings() {
       )}
 
       <Section title="Data">
-        <div className={divider}>
+        <div>
           <button type="button" className={rowCls} onClick={() => void doExport()}>
-            Export backup
+            <ExportIcon />
+            <span className="flex-1">Export backup</span>
+            <Chevron />
           </button>
         </div>
-        <div className={divider}>
+        <div>
           <button type="button" className={rowCls} onClick={() => fileInput.current?.click()}>
-            Import backup
+            <ImportIcon />
+            <span className="flex-1">Import backup</span>
+            <Chevron />
           </button>
           <input
             ref={fileInput}
@@ -266,9 +281,11 @@ export default function Settings() {
             }}
           />
         </div>
-        <div className={divider}>
+        <div>
           <button type="button" className={rowCls} onClick={() => setMarking(true)}>
-            Mark older work as received
+            <CheckIcon />
+            <span className="flex-1">Mark older work as received</span>
+            <Chevron />
           </button>
         </div>
       </Section>
@@ -291,14 +308,14 @@ export default function Settings() {
       )}
       <Section title="What's new">
         {CHANGELOG.map((r, i) => (
-          <details key={r.version} open={i === 0} className={`group ${divider}`}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base [&::-webkit-details-marker]:hidden">
+          <details key={r.version} open={i === 0} className="group">
+            <summary className="flex min-h-row cursor-pointer list-none items-center justify-between gap-3 px-3.5 text-base [&::-webkit-details-marker]:hidden">
               <span>
                 v{r.version} <span className="text-muted">· {r.date}</span>
               </span>
               <span aria-hidden className="text-muted transition-transform group-open:rotate-90">›</span>
             </summary>
-            <ul className="list-disc space-y-1.5 pb-2 pl-10 pr-4 text-base text-muted">
+            <ul className="list-disc space-y-1.5 pb-2 pl-8 pr-3.5 text-base text-muted">
               {r.changes.map((c) => (
                 <li key={c}>{c}</li>
               ))}

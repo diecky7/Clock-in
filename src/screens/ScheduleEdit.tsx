@@ -45,7 +45,7 @@ export default function ScheduleEdit() {
     <Screen title="Default schedule" back="/settings">
       <p className="mb-2 mt-2 text-base text-muted">New entries start with these times. When you log today, Out is the current time to the nearest 30 minutes.</p>
 
-      <div className="mt-2 grid grid-cols-2 gap-3 rounded-2xl bg-surface p-4">
+      <div className="card mt-2 grid grid-cols-2 gap-3 p-3.5">
         <DateTimeField
           type="time"
           label="In"
@@ -74,8 +74,8 @@ export default function ScheduleEdit() {
         </label>
       </div>
 
-      <h2 className="mt-2 text-lg font-semibold">Work days</h2>
-      <div className="mt-2 grid grid-cols-7 gap-1.5">
+      <h2 className="label mt-5">Work days</h2>
+      <div className="grid grid-cols-7 gap-1.5">
         {DAYS.map((name, i) => (
           <button
             key={name}

@@ -94,9 +94,9 @@ export default function PaymentDialog({
           </button>
         </div>
       )}
-      <dl className="mt-2 divide-y divide-border overflow-hidden rounded-2xl bg-bg">
+      <dl className="list mt-2 overflow-hidden rounded-2xl bg-bg">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex min-h-8 py-1 items-center justify-between gap-4 px-4 text-base">
+          <div key={k} className="flex min-h-9 items-center justify-between gap-4 px-3.5 text-base">
             <dt className="text-muted">{k}</dt>
             <dd className="text-right tabular-nums">{v}</dd>
           </div>

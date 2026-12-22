@@ -16,9 +16,9 @@ export type ListedItem = ({ kind: 'entry'; item: TimeEntry } | { kind: 'expense'
 export default function ItemRows({ items, label }: { items: ListedItem[]; label: string }) {
   const sorted = [...items].sort((a, b) => key(b).localeCompare(key(a)))
   return (
-    <ul aria-label={label} className="max-h-[40dvh] divide-y divide-border overflow-y-auto rounded-2xl bg-bg">
+    <ul aria-label={label} className="list max-h-[40dvh] overflow-y-auto rounded-2xl bg-bg">
       {sorted.map((i) => (
-        <li key={i.item.id} className="flex min-h-8 items-center gap-3 px-4 py-1 text-base">
+        <li key={i.item.id} className="flex min-h-9 items-center gap-3 px-3.5 py-1 text-base">
           <span className="w-14 shrink-0 whitespace-nowrap text-muted">{dayLabel(i.kind === 'entry' ? i.item.start.slice(0, 10) : i.item.date)}</span>
           {i.kind === 'entry' ? (
             <span className="min-w-0 flex-1">

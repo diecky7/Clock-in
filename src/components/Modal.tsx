@@ -8,6 +8,11 @@ const PLACEMENT = {
     overlay: 'grid place-items-center p-4',
     panel: 'max-h-[88dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-border bg-surface p-3',
   },
+  // A whole screen of detail: the same sheet as the screens.
+  sheet: {
+    overlay: 'flex items-end bg-canvas! pt-[max(0.5rem,env(safe-area-inset-top))]',
+    panel: 'mx-auto h-full w-full max-w-md overflow-y-auto rounded-t-3xl bg-bg px-3.5 pb-9',
+  },
   // Small menu that opens up and to the left of the round "+" button.
   popover: {
     overlay: '',
@@ -33,7 +38,7 @@ export default function Modal({
 }: {
   label: string
   onClose: () => void
-  placement?: 'center' | 'bottom' | 'popover'
+  placement?: 'center' | 'bottom' | 'popover' | 'sheet'
   initialFocus?: RefObject<HTMLElement | null>
   children: ReactNode
 }) {

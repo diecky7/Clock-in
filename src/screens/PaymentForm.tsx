@@ -178,17 +178,17 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
   const last = plan?.touched.at(-1)
 
   return (
-    <Screen title="Receive payment" back="/">
+    <Screen title="Receive payment" back="/" backLabel="Cancel">
       {owed && payers.length === 0 && <p className="mt-2 text-center text-muted">Nothing left to receive</p>}
       {owed && payers.length > 0 && (
         <>
-          <h2 className="mt-2 text-lg font-semibold">Who paid</h2>
+          <h2 className="label">Who paid</h2>
           <div
             role="radiogroup"
             aria-label="Who paid"
             aria-invalid={Boolean(errors.who)}
             aria-describedby={errors.who ? 'who-error' : undefined}
-            className="mt-2 divide-y divide-border overflow-hidden rounded-2xl bg-surface"
+            className="card list"
             onKeyDown={(ev) => {
               const step = ev.key === 'ArrowDown' || ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowUp' || ev.key === 'ArrowLeft' ? -1 : 0
               if (!step) return
@@ -207,7 +207,7 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
                 role="radio"
                 aria-checked={who === p.id}
                 tabIndex={who === p.id || (!who && n === 0) ? 0 : -1}
-                className="flex min-h-11 w-full items-center gap-3 px-4 text-left text-base"
+                className="flex min-h-11 w-full items-center gap-3 px-3.5 text-left text-base font-medium"
                 onClick={() => {
                   setWho(p.id)
                   setErrors((e) => ({ ...e, who: undefined }))
@@ -230,8 +230,8 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
             </p>
           )}
 
-          <div className="mt-2">
-            <label htmlFor="received" className="mb-1 block text-sm text-muted">
+          <div className="mt-5">
+            <label htmlFor="received" className="label">
               Amount received
             </label>
             <MoneyInput
@@ -243,7 +243,7 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
               }}
             />
             {mine && (
-              <button type="button" className="mt-1 min-h-11 px-1 text-base text-muted" onClick={() => {
+              <button type="button" className="pill mt-2" onClick={() => {
                   setAmount(mine.owedCents)
                   setErrors((e) => ({ ...e, amount: undefined }))
                 }}
@@ -280,8 +280,8 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
 
           <DateTimeField type="date" label="Received on" value={date} onChange={(v) => v && setDate(v)} />
 
-          <div className="mt-2">
-            <span className="mb-1 block text-sm text-muted">Paid by</span>
+          <div className="mt-5">
+            <span className="label">Paid by</span>
             <div role="group" aria-label="Paid by" className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
               <button type="button" aria-pressed={method === 'cash'} className={segBtn(method === 'cash')} onClick={() => setMethod('cash')}>
                 Cash
@@ -316,7 +316,7 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
               {saveError}
             </p>
           )}
-          <PrimaryButton className="mt-2 w-full" disabled={saving} onClick={() => void save()}>
+          <PrimaryButton className="mt-5 w-full" disabled={saving} onClick={() => void save()}>
             Save · {formatUSD(amount ?? 0)}
           </PrimaryButton>
         </>

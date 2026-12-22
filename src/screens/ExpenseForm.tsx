@@ -120,17 +120,17 @@ export default function ExpenseForm({ id, initialDate }: { id?: string; initialD
   }
 
   const title = editing ? 'Edit expense' : 'New expense'
-  if (!ready) return <Screen title={title} back="/">{null}</Screen>
+  if (!ready) return <Screen title={title} back="/" backLabel="Cancel">{null}</Screen>
   if (missing) {
     return (
-      <Screen title={title} back="/">
+      <Screen title={title} back="/" backLabel="Cancel">
         <p className="mt-2 text-muted">This expense no longer exists.</p>
       </Screen>
     )
   }
   if (!employers.some((e) => !isSideJob(e.id)) && !existing && !fixedEmployer) {
     return (
-      <Screen title={title} back="/">
+      <Screen title={title} back="/" backLabel="Cancel">
         <p className="mt-2 text-muted">Add an employer first.</p>
         <button type="button" onClick={() => navigate('/settings/employer/new')} className="mt-2 min-h-11 w-full rounded-full bg-accent font-semibold text-accent-fg">
           Add employer
@@ -140,14 +140,14 @@ export default function ExpenseForm({ id, initialDate }: { id?: string; initialD
   }
 
   return (
-    <Screen title={title} back="/">
+    <Screen title={title} back="/" backLabel="Cancel">
       {fixedEmployer ? (
         <div className="mt-1 flex items-center justify-between gap-3">
           <p className="min-w-0 truncate text-base text-muted">
             For <span className="font-semibold text-fg">{employers.find((e) => e.id === employerId)?.name ?? 'Employer'}</span>
           </p>
           {activeEmployers(employers).length > 1 && (
-            <button type="button" className="-my-2 min-h-11 shrink-0 rounded-full px-3 text-base font-medium" onClick={() => setFixedEmployer(false)}>
+            <button type="button" className="-my-2 min-h-11 shrink-0 rounded-full px-3 text-base font-semibold text-soft" onClick={() => setFixedEmployer(false)}>
               Change
             </button>
           )}
@@ -176,7 +176,7 @@ export default function ExpenseForm({ id, initialDate }: { id?: string; initialD
       <DateTimeField type="date" label="Date" value={date} onChange={setDate} error={error.date} />
 
       <div className="mt-2">
-        <span className="mb-2 block text-sm text-muted">Receipt (up to 3 photos)</span>
+        <span className="label">Receipt (up to 3 photos)</span>
         <PhotoPicker photoIds={photoIds} onChange={changePhotos} />
       </div>
 

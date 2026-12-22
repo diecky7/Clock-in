@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal'
 import MapAppIcon from './MapAppIcon'
-import { inputCls, PrimaryButton } from './ui'
+import { inputCls, PrimaryButton, SheetHeader } from './ui'
 import type { NextJob } from '../domain/types'
 import { copyText, placeKey, shortAddress } from '../location/address'
 import { directionLinks } from '../location/directions'
@@ -60,11 +60,11 @@ export default function NextJobDialog({
         return true
       })
 
-  const btn = 'min-h-11 rounded-full border border-border bg-bg px-4 text-base font-medium'
+  const btn = 'pill'
 
   return (
-    <Modal label="Tomorrow's job" onClose={onClose}>
-      <h2 className="px-2 pt-1 text-center text-xl font-semibold">Tomorrow's job</h2>
+    <Modal label="Tomorrow's job" placement="sheet" onClose={onClose}>
+      <SheetHeader level="h2" title="Tomorrow's job" action={editing || !job ? 'Cancel' : 'Done'} onAction={onClose} />
       {editing || !job ? (
         <form
           className="mt-2"
@@ -82,12 +82,12 @@ export default function NextJobDialog({
             onChange={(e) => setText(e.target.value)}
           />
           {suggestions.length > 0 && (
-            <ul aria-label="Suggestions" className="mt-2 divide-y divide-border overflow-hidden rounded-2xl bg-bg">
+            <ul aria-label="Suggestions" className="card list mt-2">
               {suggestions.map((p) => (
                 <li key={p.label}>
                   <button
                     type="button"
-                    className="min-h-11 w-full px-4 py-1 text-left text-base"
+                    className="min-h-row w-full px-3.5 py-1 text-left text-base"
                     onClick={() => {
                       setText(p.label)
                       setPicked(p)
@@ -110,7 +110,7 @@ export default function NextJobDialog({
           <p data-testid="next-job-address" className="px-2 py-1 text-center text-lg">
             {job.label}
           </p>
-          <div className="grid grid-cols-3 rounded-2xl bg-bg">
+          <div className="grid grid-cols-3 rounded-2xl bg-surface">
             {directionLinks(job).map((l) => {
               return (
                 <a key={l.name} href={l.href} onClick={onClose} aria-label={l.name} className="grid h-14 place-content-center rounded-2xl">
@@ -141,9 +141,6 @@ export default function NextJobDialog({
           </button>
         </>
       )}
-      <button type="button" className="min-h-11 w-full text-base text-muted" onClick={onClose}>
-        Close
-      </button>
     </Modal>
   )
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Modal from '../components/Modal'
 import { CopyIcon } from '../components/icons'
 import MapAppIcon from '../components/MapAppIcon'
-import { Screen, inputCls } from '../components/ui'
+import { Screen, SheetHeader, inputCls } from '../components/ui'
 import * as repo from '../data/repo'
 import { copyAddress, copyText, decimalCoords, dmsCoords, fullAddress, placeKey, shortAddress } from '../location/address'
 import { directionLinks } from '../location/directions'
@@ -17,13 +17,13 @@ function Group({ title, rows }: { title: string; rows: Row[] }) {
   const shown = rows.filter((r): r is [string, string] => Boolean(r[1]))
   if (shown.length === 0) return null
   return (
-    <section aria-label={title} className="mt-2 overflow-hidden rounded-b-2xl rounded-t-md bg-bg">
-      <h2 className="bg-title px-4 py-1 text-base font-semibold text-title-fg">{title}</h2>
-      <dl className="divide-y divide-border">
+    <section aria-label={title} className="mt-5">
+      <h2 className="label">{title}</h2>
+      <dl className="card list">
         {shown.map(([k, v]) => (
-          <div key={k} className="flex items-baseline justify-between gap-4 px-4 py-1 text-base">
-            <dt className="shrink-0 text-muted">{k}</dt>
-            <dd className="text-right">{v}</dd>
+          <div key={k} className="flex min-h-9 items-center justify-between gap-4 px-3.5 text-base">
+            <dt className="shrink-0 font-medium">{k}</dt>
+            <dd className="text-right text-muted">{v}</dd>
           </div>
         ))}
       </dl>
@@ -85,13 +85,14 @@ function DirectionsDialog({
 
   const d = place.detail ?? {}
   const names = new Map(employers.map((e) => [e.id, e.name]))
-  const btn = 'min-h-11 rounded-full border border-border bg-bg px-2 text-base font-medium'
+  const btn = 'pill px-2!'
 
   return (
-    <Modal label={`Directions to ${place.label}`} initialFocus={first} onClose={onClose}>
-        <p className="px-2 pb-4 pt-1 text-center text-xl font-semibold">{fullAddress(place)}</p>
+    <Modal label={`Directions to ${place.label}`} placement="sheet" initialFocus={first} onClose={onClose}>
+        <SheetHeader level="h2" title="Address" action="Done" onAction={onClose} />
+        <p className="mb-3 px-2 text-center text-base font-bold">{fullAddress(place)}</p>
 
-        <div className="grid grid-cols-3 rounded-2xl bg-bg">
+        <div className="grid grid-cols-3 rounded-2xl bg-surface">
           {directionLinks(place).map((l, i) => {
             return (
               <a
@@ -137,16 +138,16 @@ function DirectionsDialog({
                 ['Last time', history.last ? formatDate(history.last) : undefined],
               ]}
             />
-            <section aria-label="Employers" className="mt-2 overflow-hidden rounded-b-2xl rounded-t-md bg-bg">
-              <h2 className="bg-title px-4 py-1 text-base font-semibold text-title-fg">Employers</h2>
-              <div className="divide-y divide-border">
+            <section aria-label="Employers" className="mt-5">
+              <h2 className="label">Employers</h2>
+              <div className="card list">
                 {history.byEmployer.map((v) => (
                   <details key={v.employerId} className="group">
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-medium [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-row cursor-pointer list-none items-center justify-between gap-3 px-3.5 text-base font-medium [&::-webkit-details-marker]:hidden">
                       <span>{names.get(v.employerId) ?? 'Employer'}</span>
                       <span aria-hidden className="text-muted transition-transform group-open:rotate-90">›</span>
                     </summary>
-                    <dl className="divide-y divide-border border-t border-border text-base">
+                    <dl className="list border-t border-border text-base">
                       {(
                         [
                           ['Times worked', String(v.times)],
@@ -155,7 +156,7 @@ function DirectionsDialog({
                           ['Last time', formatDate(v.last)],
                         ] as const
                       ).map(([k, val]) => (
-                        <div key={k} className="flex items-baseline justify-between gap-4 px-4 py-1">
+                        <div key={k} className="flex min-h-9 items-center justify-between gap-4 px-3.5">
                           <dt className="text-muted">{k}</dt>
                           <dd>{val}</dd>
                         </div>
@@ -169,7 +170,7 @@ function DirectionsDialog({
         )}
 
         {askDelete ? (
-          <div role="group" aria-label="Delete address" className="mt-2 space-y-2 rounded-2xl bg-bg p-3">
+          <div role="group" aria-label="Delete address" className="mt-3 space-y-2 rounded-2xl bg-surface p-3">
             <p className="px-1 text-center text-base">Delete this address? Past entries keep it.</p>
             <button type="button" className="min-h-11 w-full rounded-xl bg-danger text-base font-medium text-accent-fg" onClick={onDelete}>
               Yes, delete
@@ -183,9 +184,6 @@ function DirectionsDialog({
             Delete address
           </button>
         )}
-        <button type="button" className="min-h-11 w-full text-base text-muted" onClick={onClose}>
-          Close
-        </button>
     </Modal>
   )
 }
@@ -233,13 +231,13 @@ export default function Places() {
   const others = shown.filter((p) => !recent.includes(p))
 
   const list = (label: string, items: Place[]) => (
-    <ul aria-label={label} className="mt-2 divide-y divide-border overflow-hidden rounded-2xl bg-surface">
+    <ul aria-label={label} className="card list">
       {items.map((p) => (
-        <li key={`${p.label}-${p.lat}-${p.lon}`} className="flex min-h-11 items-center gap-1 pl-4 pr-2">
-          <button type="button" aria-label={`Directions to ${p.label}`} className="min-h-11 flex-1 text-left" onClick={() => setPicked(p)}>
+        <li key={`${p.label}-${p.lat}-${p.lon}`} className="flex min-h-row items-center gap-1 pl-3.5 pr-1">
+          <button type="button" aria-label={`Directions to ${p.label}`} className="min-h-row flex-1 text-left" onClick={() => setPicked(p)}>
             {p.label}
           </button>
-          <button type="button" aria-label={`Copy address: ${p.label}`} onClick={() => void copy(p)} className="grid size-11 shrink-0 place-items-center rounded-full">
+          <button type="button" aria-label={`Copy address: ${p.label}`} onClick={() => void copy(p)} className="grid h-row w-11 shrink-0 place-items-center rounded-full text-icon">
             {copied === p.label ? <span className="text-xs font-medium">Copied</span> : <CopyIcon />}
           </button>
         </li>
@@ -262,9 +260,9 @@ export default function Places() {
       {places && places.length === 0 && <p className="mt-2 text-center text-muted">No addresses yet</p>}
       {recent.length > 0 && (
         <>
-          <h2 className="mt-2 px-2 text-sm text-muted">{recent.length === 1 ? 'Last job' : 'Last 2 jobs'}</h2>
+          <h2 className="label">{recent.length === 1 ? 'Last job' : 'Last 2 jobs'}</h2>
           {list('Last jobs', recent)}
-          {others.length > 0 && <h2 className="mt-2 px-2 text-sm text-muted">Other addresses</h2>}
+          {others.length > 0 && <h2 className="label mt-5">Other addresses</h2>}
         </>
       )}
       {others.length > 0 && list('Addresses', others)}

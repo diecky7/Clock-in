@@ -73,9 +73,9 @@ export default function Summary() {
 
           {cards.map(([title, fmt]) => (
             <Section key={title} title={title}>
-              <dl className="divide-y divide-border">
+              <dl className="list">
                 {periods.map((p) => (
-                  <div key={p.name} className="flex min-h-8 items-center justify-between gap-3 px-4 text-base">
+                  <div key={p.name} className="flex min-h-9 items-center justify-between gap-3 px-3.5 text-base">
                     <dt>
                       {p.name}
                       {p.note && <span className="text-muted"> · {p.note}</span>}

@@ -7,6 +7,15 @@ export interface Release {
 /** Newest first. Keep `package.json` version equal to the first entry. */
 export const CHANGELOG: Release[] = [
   {
+    version: '1.21.0',
+    date: '2026-12-22',
+    changes: [
+      'New look on every screen: grouped cards with their titles outside, blue for what you can tap, light and dark',
+      'The title sits in the middle, with Done (or Cancel on forms) on the right',
+      'An address and Tomorrow’s job now open as a full screen',
+    ],
+  },
+  {
     version: '1.20.0',
     date: '2026-12-21',
     changes: ['Tighter screens: shorter rows and titles, less space between blocks, so more fits without scrolling'],

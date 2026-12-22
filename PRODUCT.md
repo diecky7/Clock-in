@@ -62,10 +62,10 @@ Real data exists only on the owner's phone; there are no testimonials, customers
 ## Accessibility & Inclusion
 
 - iPhone first (reference device: iPhone 16 Pro Max, Safari); light and dark mode follow the system.
-- Inputs at 16 px or larger so iOS doesn't zoom; touch targets about 44 px.
+- Inputs at 16 px or larger so iOS doesn't zoom; touch targets about 44 px (list rows 38 px, see Design system).
 - VoiceOver must be able to reach every action that touch gestures (long press, swipe) offer.
 - Plain English for a non-native reader.
 
-## Spacing
+## Design system
 
-As compact as it can be while staying tappable. Anything tapped is at least 44px tall (`min-h-11`); rows and section titles that are only read are 32px (`py-1`, `text-base`); blocks sit 8px apart (`mt-2`), groups 12px (`mt-3`).
+See `docs/DESIGN-SYSTEM.md`. Letters stay at 16px; a row he taps is 38px and a row he only reads is 36px (approved by the owner on 2026-12-22, knowing 38px is under Apple's 44px). Buttons, fields and header controls keep larger targets. Light and dark follow the system.

@@ -75,9 +75,9 @@ function RowButton({ row, onOpen }: { row: Row; onOpen: () => void }) {
         e.preventDefault()
         onOpen()
       }}
-      className="flex min-h-11 w-full select-none items-center gap-3 px-4 py-1 text-left [-webkit-touch-callout:none]"
+      className="flex min-h-row w-full select-none items-center gap-2.5 px-3.5 py-1 text-left [-webkit-touch-callout:none]"
     >
-      <span className="w-16 shrink-0 whitespace-nowrap text-muted">{dayLabel(row.date)}</span>
+      <span className="w-14 shrink-0 whitespace-nowrap text-muted">{dayLabel(row.date)}</span>
       {row.kind === 'entry' ? (
         <>
           <span className={`min-w-0 flex-1 ${dim}`}>
@@ -334,14 +334,14 @@ export default function Home({ initialDate }: { initialDate?: string }) {
     setMenu(null)
     setConfirming(false)
   }
-  const iconBtn = 'grid size-11 place-items-center rounded-full'
+  const iconBtn = 'grid size-11 place-items-center rounded-full text-muted'
   async function openNext() {
     const known = await repo.listAllPlaces().catch(() => [])
     setShowNext({ known: known.map((p) => ({ label: shortAddress(p.label), lat: p.lat, lon: p.lon })) })
   }
   return (
     <main aria-label="Time clock" {...swipe.bind}
-      className="relative mx-auto min-h-dvh max-w-md overflow-x-clip px-4 pb-28">
+      className="relative mx-auto min-h-dvh max-w-md overflow-x-clip px-3.5 pb-28 pt-[env(safe-area-inset-top)]">
       <h1 className="sr-only">Time clock</h1>
       <header className="flex min-h-11 items-center justify-between">
         <div className="flex">
@@ -381,9 +381,9 @@ export default function Home({ initialDate }: { initialDate?: string }) {
         <p className="mt-2 text-base text-muted">{detail}</p>
         {settled && (toReceive > 0 || rows.length > 0) &&
           (toReceive > 0 ? (
-            <button type="button" onClick={() => setShowOpen(true)} className="mx-auto mt-1 flex min-h-11 items-center gap-1 rounded-full px-3 text-base font-medium">
+            <button type="button" onClick={() => setShowOpen(true)} className="pill mx-auto mt-3 flex w-fit">
               To receive {formatUSD(toReceive)}
-              <span aria-hidden className="text-muted">›</span>
+              <span aria-hidden>›</span>
             </button>
           ) : (
             <p className="mt-1 text-sm text-muted">All received</p>
@@ -415,7 +415,9 @@ export default function Home({ initialDate }: { initialDate?: string }) {
         {!settled ? null : rows.length === 0 ? (
           <p className="py-1 text-center text-muted">Nothing logged {words.this}</p>
         ) : (
-          <ul aria-label={words.this.replace(/^t/, 'T')} className="divide-y divide-border">
+          <>
+          <h2 className="label">{words.this.replace(/^t/, 'T')}</h2>
+          <ul aria-label={words.this.replace(/^t/, 'T')} className="card list">
             {rows.map((r) => (
               <li key={`${r.kind}-${r.id}`}>
                 <RowButton
@@ -428,6 +430,7 @@ export default function Home({ initialDate }: { initialDate?: string }) {
               </li>
             ))}
           </ul>
+          </>
         )}
       </div>
       </div>

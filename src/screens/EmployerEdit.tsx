@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import * as repo from '../data/repo'
-import { Field, PrimaryButton, Screen, Switch, inputCls } from '../components/ui'
+import { Field, PrimaryButton, Screen, Section, Switch, inputCls } from '../components/ui'
 import MoneyInput from '../components/MoneyInput'
 import DateTimeField from '../components/DateTimeField'
 import { formatUSD } from '../domain/money'
@@ -77,10 +77,10 @@ export default function EmployerEdit({ id }: { id: string }) {
     navigate('/settings')
   }
 
-  if (!loaded) return <Screen title="Employer" back="/settings">{null}</Screen>
+  if (!loaded) return <Screen title="Employer" back="/settings" backLabel="Cancel">{null}</Screen>
 
   return (
-    <Screen title={isNew ? 'Add employer' : 'Edit employer'} back="/settings">
+    <Screen title={isNew ? 'Add employer' : 'Edit employer'} back="/settings" backLabel="Cancel">
       <Field label="Name" htmlFor="emp-name" error={errors.name}>
         <input id="emp-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
       </Field>
@@ -89,12 +89,12 @@ export default function EmployerEdit({ id }: { id: string }) {
       </Field>
       {!isNew && <p className="mt-2 text-sm text-muted">New rate applies to new entries only</p>}
 
-      <div className="mt-2 flex min-h-11 items-center justify-between rounded-2xl bg-surface px-4">
+      <div className="card mt-5 flex min-h-11 items-center justify-between px-3.5">
         <span>Overtime 1.5× after 40 h</span>
         <Switch checked={overtime} onChange={setOvertime} label="Overtime 1.5× after 40 h" />
       </div>
 
-      <DateTimeField type="date" label="Biweekly pay period starts on" value={biweekly} onChange={setBiweekly} className="mt-2" />
+      <DateTimeField type="date" label="Biweekly pay period starts on" value={biweekly} onChange={setBiweekly} className="mt-5" />
       <div className="mt-2 flex items-start justify-between gap-3">
         <p className="text-sm text-muted">Only if this employer differs from the default in Settings. The next ones follow every 14 days.</p>
         {biweekly && (
@@ -105,20 +105,21 @@ export default function EmployerEdit({ id }: { id: string }) {
       </div>
 
       {employer && (
-        <section className="mt-2 overflow-hidden rounded-b-2xl rounded-t-md bg-surface" aria-label="Rate history">
-          <h2 className="bg-title px-4 py-1 text-base font-semibold text-title-fg">Rate history</h2>
-          <ul>
+        <div className="mt-5">
+        <Section title="Rate history">
+          <ul className="list">
             {[...employer.rates].reverse().map((r) => (
-              <li key={r.from} className="flex min-h-8 py-1 items-center justify-between border-t border-border px-4 first:border-t-0">
+              <li key={r.from} className="flex min-h-9 items-center justify-between px-3.5">
                 <span>{formatUSD(r.cents)}</span>
                 <span className="text-sm text-muted">from {formatDate(r.from)}</span>
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
+        </div>
       )}
 
-      <div className="mt-2">
+      <div className="mt-5">
         <PrimaryButton type="button" onClick={() => void save()}>
           Save
         </PrimaryButton>

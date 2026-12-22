@@ -47,7 +47,7 @@ describe('Places', () => {
     render(<Places />)
     const open = await screen.findByRole('button', { name: 'Directions to Somewhere' })
     await user.click(open)
-    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Done' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(open).toHaveFocus()
     await user.click(open)
@@ -106,7 +106,7 @@ describe('Places', () => {
     expect(within(box).queryByText('Waze')).not.toBeInTheDocument() // icon only, no caption
     expect(within(box).queryByText('Apple')).not.toBeInTheDocument()
     expect(within(box).getByText('12 Main Street, Framingham, Massachusetts 01702')).toBeInTheDocument() // full, spelled out
-    expect(within(box).queryByText('Address', { selector: 'h2' })).not.toBeInTheDocument() // no separate Address box
+    expect(within(box).getByRole('heading', { name: 'Address' })).toBeInTheDocument() // sheet title, not a separate box
     expect(within(box).getByText('42.280000')).toBeInTheDocument()
     expect(within(box).getByText('±16 ft')).toBeInTheDocument()
     expect((await within(box).findAllByText('Times worked')).length).toBeGreaterThan(0)
