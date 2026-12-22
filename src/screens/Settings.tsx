@@ -33,7 +33,7 @@ const NEARBY_OPTIONS = [
   { ft: 5280, label: '1 mi' },
 ]
 
-const rowCls = 'flex min-h-14 w-full items-center justify-between gap-3 px-4 text-left text-base'
+const rowCls = 'flex min-h-11 w-full items-center justify-between gap-3 px-4 text-left text-base'
 const divider = 'border-t border-border first:border-t-0'
 
 export function scheduleSummary(s: SettingsData): string {
@@ -144,7 +144,7 @@ export default function Settings() {
               <span className="text-muted">{scheduleSummary(settings)}</span>
             </button>
           </div>
-          <div className={`${rowCls} ${divider} py-2`}>
+          <div className={`${rowCls} ${divider} py-1`}>
             <div>
               <label htmlFor="week-start">Week starts on</label>
               <p className="text-sm text-muted">Ends on {DAYS[(settings.weekStartsOn + 6) % 7]}</p>
@@ -162,15 +162,15 @@ export default function Settings() {
               ))}
             </select>
           </div>
-          <div className={`${divider} px-4 pb-3`}>
+          <div className={`${divider} px-4 pb-1`}>
             <DateTimeField
               type="date"
               label="Biweekly period starts on"
               value={settings.biweeklyStart ?? ''}
               onChange={(v) => void patch({ biweeklyStart: v || undefined })}
-              className="mt-3"
+              className="mt-2"
             />
-            <div className="mt-1 flex min-h-11 items-center justify-between gap-3">
+            <div className="flex min-h-8 items-center justify-between gap-3">
               <p className="text-sm text-muted">
                 {settings.biweeklyStart
                   ? `Ends on ${formatDay(addDays(settings.biweeklyStart, 13))} · repeats every 14 days`
@@ -183,7 +183,7 @@ export default function Settings() {
               )}
             </div>
           </div>
-          <div className={`${rowCls} ${divider} py-2`}>
+          <div className={`${rowCls} ${divider} py-1`}>
             <label htmlFor="recent-count">Recent addresses in a new entry</label>
             <select
               id="recent-count"
@@ -198,7 +198,7 @@ export default function Settings() {
               ))}
             </select>
           </div>
-          <div className={`${rowCls} ${divider} py-2`}>
+          <div className={`${rowCls} ${divider} py-1`}>
             <label htmlFor="nearby">Ask about saved address within</label>
             <select
               id="nearby"
@@ -274,17 +274,17 @@ export default function Settings() {
       </Section>
       {marking && <MarkReceivedDialog onClose={() => setMarking(false)} />}
       {dataMsg && (
-        <p role={dataMsg.error ? 'alert' : 'status'} className={`mt-3 text-sm ${dataMsg.error ? 'text-danger' : 'text-muted'}`}>
+        <p role={dataMsg.error ? 'alert' : 'status'} className={`mt-2 text-sm ${dataMsg.error ? 'text-danger' : 'text-muted'}`}>
           {dataMsg.text}
         </p>
       )}
       {pendingImport && (
         <Modal label="Replace data" placement="bottom" onClose={() => setPendingImport(null)}>
-            <p className="px-2 py-3 text-center text-base">Replace all data on this device?</p>
-            <button type="button" className="min-h-12 w-full rounded-xl bg-danger font-medium text-accent-fg" onClick={() => void doImport()}>
+            <p className="px-2 py-1 text-center text-base">Replace all data on this device?</p>
+            <button type="button" className="min-h-11 w-full rounded-xl bg-danger font-medium text-accent-fg" onClick={() => void doImport()}>
               Replace
             </button>
-            <button type="button" className="min-h-12 w-full rounded-xl text-muted" onClick={() => setPendingImport(null)}>
+            <button type="button" className="min-h-11 w-full rounded-xl text-muted" onClick={() => setPendingImport(null)}>
               Cancel
             </button>
         </Modal>
@@ -292,13 +292,13 @@ export default function Settings() {
       <Section title="What's new">
         {CHANGELOG.map((r, i) => (
           <details key={r.version} open={i === 0} className={`group ${divider}`}>
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base [&::-webkit-details-marker]:hidden">
               <span>
                 v{r.version} <span className="text-muted">· {r.date}</span>
               </span>
               <span aria-hidden className="text-muted transition-transform group-open:rotate-90">›</span>
             </summary>
-            <ul className="list-disc space-y-1.5 pb-4 pl-10 pr-4 text-base text-muted">
+            <ul className="list-disc space-y-1.5 pb-2 pl-10 pr-4 text-base text-muted">
               {r.changes.map((c) => (
                 <li key={c}>{c}</li>
               ))}

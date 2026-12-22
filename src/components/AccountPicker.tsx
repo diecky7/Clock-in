@@ -34,7 +34,7 @@ export default function AccountPicker({
   const row = 'flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-base'
 
   return (
-    <div className="mt-4">
+    <div className="mt-2">
       <label htmlFor={id} className="mb-1 block text-sm text-muted">
         Account
       </label>

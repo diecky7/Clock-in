@@ -2,7 +2,7 @@ import Modal from './Modal'
 import { navigate } from '../router'
 
 export default function NewChoiceSheet({ onClose, paymentPath = '/payment/new' }: { onClose: () => void; paymentPath?: string }) {
-  const btn = 'min-h-12 w-full rounded-xl px-3 text-left text-base font-medium active:bg-bg'
+  const btn = 'min-h-11 w-full rounded-xl px-3 text-left text-base font-medium active:bg-bg'
   const go = (path: string) => {
     onClose()
     navigate(path)

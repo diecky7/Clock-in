@@ -18,7 +18,7 @@ export default function ItemRows({ items, label }: { items: ListedItem[]; label:
   return (
     <ul aria-label={label} className="max-h-[40dvh] divide-y divide-border overflow-y-auto rounded-2xl bg-bg">
       {sorted.map((i) => (
-        <li key={i.item.id} className="flex min-h-12 items-center gap-3 px-4 py-1.5 text-base">
+        <li key={i.item.id} className="flex min-h-8 items-center gap-3 px-4 py-1 text-base">
           <span className="w-14 shrink-0 whitespace-nowrap text-muted">{dayLabel(i.kind === 'entry' ? i.item.start.slice(0, 10) : i.item.date)}</span>
           {i.kind === 'entry' ? (
             <span className="min-w-0 flex-1">

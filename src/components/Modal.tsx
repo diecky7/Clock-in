@@ -6,7 +6,7 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
 const PLACEMENT = {
   center: {
     overlay: 'grid place-items-center p-4',
-    panel: 'max-h-[88dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-border bg-surface p-4',
+    panel: 'max-h-[88dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-border bg-surface p-3',
   },
   // Small menu that opens up and to the left of the round "+" button.
   popover: {
@@ -16,7 +16,7 @@ const PLACEMENT = {
   },
   bottom: {
     overlay: 'flex items-end',
-    panel: 'mx-auto w-full max-w-md space-y-2 rounded-t-3xl border-t border-border bg-bg p-4 pb-8',
+    panel: 'mx-auto w-full max-w-md space-y-1 rounded-t-3xl border-t border-border bg-bg p-3 pb-6',
   },
 }
 

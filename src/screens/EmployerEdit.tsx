@@ -89,12 +89,12 @@ export default function EmployerEdit({ id }: { id: string }) {
       </Field>
       {!isNew && <p className="mt-2 text-sm text-muted">New rate applies to new entries only</p>}
 
-      <div className="mt-6 flex min-h-14 items-center justify-between rounded-2xl bg-surface px-4">
+      <div className="mt-2 flex min-h-11 items-center justify-between rounded-2xl bg-surface px-4">
         <span>Overtime 1.5× after 40 h</span>
         <Switch checked={overtime} onChange={setOvertime} label="Overtime 1.5× after 40 h" />
       </div>
 
-      <DateTimeField type="date" label="Biweekly pay period starts on" value={biweekly} onChange={setBiweekly} className="mt-6" />
+      <DateTimeField type="date" label="Biweekly pay period starts on" value={biweekly} onChange={setBiweekly} className="mt-2" />
       <div className="mt-2 flex items-start justify-between gap-3">
         <p className="text-sm text-muted">Only if this employer differs from the default in Settings. The next ones follow every 14 days.</p>
         {biweekly && (
@@ -105,11 +105,11 @@ export default function EmployerEdit({ id }: { id: string }) {
       </div>
 
       {employer && (
-        <section className="mt-6 overflow-hidden rounded-b-2xl rounded-t-md bg-surface" aria-label="Rate history">
-          <h2 className="bg-title px-4 py-3 text-lg font-semibold text-title-fg">Rate history</h2>
+        <section className="mt-2 overflow-hidden rounded-b-2xl rounded-t-md bg-surface" aria-label="Rate history">
+          <h2 className="bg-title px-4 py-1 text-base font-semibold text-title-fg">Rate history</h2>
           <ul>
             {[...employer.rates].reverse().map((r) => (
-              <li key={r.from} className="flex min-h-12 items-center justify-between border-t border-border px-4 first:border-t-0">
+              <li key={r.from} className="flex min-h-8 py-1 items-center justify-between border-t border-border px-4 first:border-t-0">
                 <span>{formatUSD(r.cents)}</span>
                 <span className="text-sm text-muted">from {formatDate(r.from)}</span>
               </li>
@@ -118,7 +118,7 @@ export default function EmployerEdit({ id }: { id: string }) {
         </section>
       )}
 
-      <div className="mt-8">
+      <div className="mt-2">
         <PrimaryButton type="button" onClick={() => void save()}>
           Save
         </PrimaryButton>
@@ -128,15 +128,15 @@ export default function EmployerEdit({ id }: { id: string }) {
         <button
           type="button"
           onClick={() => setConfirmArchive(true)}
-          className="mt-4 min-h-12 w-full rounded-full text-base font-medium text-danger"
+          className="mt-2 min-h-11 w-full rounded-full text-base font-medium text-danger"
         >
           Delete employer
         </button>
       )}
       {employer && confirmArchive && (
-        <div className="mt-4 rounded-2xl bg-surface p-4" role="group" aria-label="Confirm delete">
+        <div className="mt-2 rounded-2xl bg-surface p-4" role="group" aria-label="Confirm delete">
           <p className="text-sm">Hide this employer from new entries? Past weeks keep their data.</p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-2 flex gap-2">
             <button type="button" onClick={() => setConfirmArchive(false)} className="min-h-11 flex-1 rounded-full border border-border">
               Cancel
             </button>

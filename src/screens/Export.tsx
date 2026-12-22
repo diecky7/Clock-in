@@ -158,7 +158,7 @@ export default function Export({
     }
   }
 
-  const row = 'flex min-h-14 items-center justify-between gap-3 border-t border-border px-4 first:border-t-0'
+  const row = 'flex min-h-11 items-center justify-between gap-3 border-t border-border px-4 first:border-t-0'
 
   return (
     <Screen title="Export" back="/">
@@ -190,7 +190,7 @@ export default function Export({
       )}
 
       {summary && rows.length === 0 ? (
-        <p className="mt-8 text-center text-muted">Nothing to export for {PERIOD_WORDS[kind].this}</p>
+        <p className="mt-2 text-center text-muted">Nothing to export for {PERIOD_WORDS[kind].this}</p>
       ) : (
         <Section title="Employers">
           {rows.map((r) => {
@@ -238,12 +238,12 @@ export default function Export({
       ))}
 
       {error && (
-        <p role="alert" className="mt-4 text-sm text-danger">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}
       {rows.length > 0 && (
-        <div className="mt-8">
+        <div className="mt-2">
           <PrimaryButton type="button" disabled={busy} onClick={() => void share()}>
             {busy ? 'Creating PDF…' : 'Share PDF'}
           </PrimaryButton>

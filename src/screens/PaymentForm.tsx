@@ -179,10 +179,10 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
 
   return (
     <Screen title="Receive payment" back="/">
-      {owed && payers.length === 0 && <p className="mt-10 text-center text-muted">Nothing left to receive</p>}
+      {owed && payers.length === 0 && <p className="mt-2 text-center text-muted">Nothing left to receive</p>}
       {owed && payers.length > 0 && (
         <>
-          <h2 className="mt-4 text-lg font-semibold">Who paid</h2>
+          <h2 className="mt-2 text-lg font-semibold">Who paid</h2>
           <div
             role="radiogroup"
             aria-label="Who paid"
@@ -207,7 +207,7 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
                 role="radio"
                 aria-checked={who === p.id}
                 tabIndex={who === p.id || (!who && n === 0) ? 0 : -1}
-                className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-base"
+                className="flex min-h-11 w-full items-center gap-3 px-4 text-left text-base"
                 onClick={() => {
                   setWho(p.id)
                   setErrors((e) => ({ ...e, who: undefined }))
@@ -230,7 +230,7 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
             </p>
           )}
 
-          <div className="mt-6">
+          <div className="mt-2">
             <label htmlFor="received" className="mb-1 block text-sm text-muted">
               Amount received
             </label>
@@ -280,7 +280,7 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
 
           <DateTimeField type="date" label="Received on" value={date} onChange={(v) => v && setDate(v)} />
 
-          <div className="mt-4">
+          <div className="mt-2">
             <span className="mb-1 block text-sm text-muted">Paid by</span>
             <div role="group" aria-label="Paid by" className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
               <button type="button" aria-pressed={method === 'cash'} className={segBtn(method === 'cash')} onClick={() => setMethod('cash')}>
@@ -312,11 +312,11 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
           )}
 
           {saveError && (
-            <p role="alert" className="mt-4 text-sm text-danger">
+            <p role="alert" className="mt-2 text-sm text-danger">
               {saveError}
             </p>
           )}
-          <PrimaryButton className="mt-6 w-full" disabled={saving} onClick={() => void save()}>
+          <PrimaryButton className="mt-2 w-full" disabled={saving} onClick={() => void save()}>
             Save · {formatUSD(amount ?? 0)}
           </PrimaryButton>
         </>
@@ -326,10 +326,10 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
         <Modal label="Create account" onClose={() => setAsking(null)}>
           <p className="px-2 pt-1 text-center text-lg font-semibold">Create the account “{asking}”?</p>
           <p className="mt-1 px-2 text-center text-base text-muted">There is no account with this name yet.</p>
-          <div className="mt-4 grid gap-2">
+          <div className="mt-2 grid gap-2">
             <button
               type="button"
-              className="min-h-12 rounded-full bg-accent px-4 font-semibold text-accent-fg"
+              className="min-h-11 rounded-full bg-accent px-4 font-semibold text-accent-fg"
               onClick={() => {
                 const name = asking
                 setAsking(null)
@@ -338,7 +338,7 @@ export default function PaymentForm({ employer: only }: { employer?: string }) {
             >
               Create and save
             </button>
-            <button type="button" className="min-h-12 rounded-full px-4 text-muted" onClick={() => setAsking(null)}>
+            <button type="button" className="min-h-11 rounded-full px-4 text-muted" onClick={() => setAsking(null)}>
               Cancel
             </button>
           </div>

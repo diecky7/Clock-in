@@ -14,7 +14,7 @@ export default function DateTimeField({
   onChange,
   error,
   type = 'datetime-local',
-  className = 'mt-4',
+  className = 'mt-2',
 }: {
   label: string
   value: string
@@ -26,7 +26,7 @@ export default function DateTimeField({
   return (
     <div className={`min-w-0 ${className}`}>
       <span className="mb-1 block text-sm text-muted">{label}</span>
-      <div className="relative flex min-h-12 items-center overflow-hidden rounded-xl border border-border bg-surface px-3 text-base text-fg focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-fg">
+      <div className="relative flex min-h-11 items-center overflow-hidden rounded-xl border border-border bg-surface px-3 text-base text-fg focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-fg">
         <span aria-hidden="true" className={`truncate ${value ? '' : 'text-muted'}`}>
           {value ? FORMAT[type](value) : EMPTY[type]}
         </span>

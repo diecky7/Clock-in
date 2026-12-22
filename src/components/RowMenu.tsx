@@ -32,12 +32,12 @@ export function RowMenu({
   onClose: () => void
 }) {
   const noun = target.kind === 'entry' ? 'entry' : 'expense'
-  const btn = 'min-h-12 w-full rounded-xl text-base font-medium'
+  const btn = 'min-h-11 w-full rounded-xl text-base font-medium'
   return (
     <Modal label={`${noun} actions`} placement="bottom" onClose={onClose}>
         {confirming ? (
           <>
-            <p className="px-2 py-3 text-center text-base">Delete this {noun}?</p>
+            <p className="px-2 py-1 text-center text-base">Delete this {noun}?</p>
             <button type="button" className={`${btn} bg-danger text-accent-fg`} onClick={onConfirmDelete}>
               Yes, delete
             </button>

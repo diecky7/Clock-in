@@ -80,7 +80,7 @@ export default function MarkReceivedDialog({ onClose }: { onClose: () => void })
     <Modal label="Mark older work as received" onClose={onClose}>
       <h2 className="px-2 pt-1 text-center text-xl font-semibold">Mark older work as received</h2>
       <DateTimeField type="date" label="Everything before" value={date} onChange={(v) => v && setDate(v)} />
-      <p className="mt-3 px-1 text-base text-muted">
+      <p className="mt-2 px-1 text-base text-muted">
         {!preview
           ? '…'
           : n === 0
@@ -90,12 +90,12 @@ export default function MarkReceivedDialog({ onClose }: { onClose: () => void })
       <button
         type="button"
         disabled={!preview || n === 0 || busy}
-        className="mt-4 min-h-12 w-full rounded-full bg-accent text-base font-semibold text-accent-fg disabled:opacity-50"
+        className="mt-2 min-h-11 w-full rounded-full bg-accent text-base font-semibold text-accent-fg disabled:opacity-50"
         onClick={() => void mark()}
       >
         Mark as received
       </button>
-      <button type="button" className="min-h-12 w-full text-base text-muted" onClick={onClose}>
+      <button type="button" className="min-h-11 w-full text-base text-muted" onClick={onClose}>
         Cancel
       </button>
     </Modal>

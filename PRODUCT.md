@@ -44,7 +44,7 @@ Not a team timesheet or a payroll product: it is the worker's own record, kept o
 ## Brand Commitments
 
 - Name: Clock-in. App icon and favicon: an original clock symbol.
-- Map apps are named with generic icons and captions, never their logos.
+- Map app buttons show the owner's own black-and-white pictures, without captions, together on one card.
 - Minimal text: no explanatory copy where the data speaks for itself.
 
 ## Evidence on Hand
@@ -65,3 +65,7 @@ Real data exists only on the owner's phone; there are no testimonials, customers
 - Inputs at 16 px or larger so iOS doesn't zoom; touch targets about 44 px.
 - VoiceOver must be able to reach every action that touch gestures (long press, swipe) offer.
 - Plain English for a non-native reader.
+
+## Spacing
+
+As compact as it can be while staying tappable. Anything tapped is at least 44px tall (`min-h-11`); rows and section titles that are only read are 32px (`py-1`, `text-base`); blocks sit 8px apart (`mt-2`), groups 12px (`mt-3`).

@@ -124,15 +124,15 @@ export default function ExpenseForm({ id, initialDate }: { id?: string; initialD
   if (missing) {
     return (
       <Screen title={title} back="/">
-        <p className="mt-6 text-muted">This expense no longer exists.</p>
+        <p className="mt-2 text-muted">This expense no longer exists.</p>
       </Screen>
     )
   }
   if (!employers.some((e) => !isSideJob(e.id)) && !existing && !fixedEmployer) {
     return (
       <Screen title={title} back="/">
-        <p className="mt-6 text-muted">Add an employer first.</p>
-        <button type="button" onClick={() => navigate('/settings/employer/new')} className="mt-4 min-h-12 w-full rounded-full bg-accent font-semibold text-accent-fg">
+        <p className="mt-2 text-muted">Add an employer first.</p>
+        <button type="button" onClick={() => navigate('/settings/employer/new')} className="mt-2 min-h-11 w-full rounded-full bg-accent font-semibold text-accent-fg">
           Add employer
         </button>
       </Screen>
@@ -175,17 +175,17 @@ export default function ExpenseForm({ id, initialDate }: { id?: string; initialD
 
       <DateTimeField type="date" label="Date" value={date} onChange={setDate} error={error.date} />
 
-      <div className="mt-6">
+      <div className="mt-2">
         <span className="mb-2 block text-sm text-muted">Receipt (up to 3 photos)</span>
         <PhotoPicker photoIds={photoIds} onChange={changePhotos} />
       </div>
 
       {saveError && (
-        <p role="alert" className="mt-6 text-sm text-danger">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {saveError}
         </p>
       )}
-      <div className="mt-8">
+      <div className="mt-2">
         <PrimaryButton type="button" disabled={saving} onClick={() => void save()}>
           {saveLabel}
         </PrimaryButton>

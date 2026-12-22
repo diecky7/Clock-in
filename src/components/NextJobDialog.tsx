@@ -60,14 +60,14 @@ export default function NextJobDialog({
         return true
       })
 
-  const btn = 'min-h-12 rounded-full border border-border bg-bg px-4 text-base font-medium'
+  const btn = 'min-h-11 rounded-full border border-border bg-bg px-4 text-base font-medium'
 
   return (
     <Modal label="Tomorrow's job" onClose={onClose}>
       <h2 className="px-2 pt-1 text-center text-xl font-semibold">Tomorrow's job</h2>
       {editing || !job ? (
         <form
-          className="mt-4"
+          className="mt-2"
           onSubmit={(e) => {
             e.preventDefault()
             if (q) onSave(chosen ?? { label: q })
@@ -87,7 +87,7 @@ export default function NextJobDialog({
                 <li key={p.label}>
                   <button
                     type="button"
-                    className="min-h-12 w-full px-4 py-2 text-left text-base"
+                    className="min-h-11 w-full px-4 py-1 text-left text-base"
                     onClick={() => {
                       setText(p.label)
                       setPicked(p)
@@ -99,7 +99,7 @@ export default function NextJobDialog({
               ))}
             </ul>
           )}
-          <div className="mt-4">
+          <div className="mt-2">
             <PrimaryButton type="submit" disabled={!q}>
               Save
             </PrimaryButton>
@@ -107,13 +107,13 @@ export default function NextJobDialog({
         </form>
       ) : (
         <>
-          <p data-testid="next-job-address" className="px-2 py-4 text-center text-lg">
+          <p data-testid="next-job-address" className="px-2 py-1 text-center text-lg">
             {job.label}
           </p>
           <div className="grid grid-cols-3 rounded-2xl bg-bg">
             {directionLinks(job).map((l) => {
               return (
-                <a key={l.name} href={l.href} onClick={onClose} aria-label={l.name} className="grid h-16 place-content-center rounded-2xl">
+                <a key={l.name} href={l.href} onClick={onClose} aria-label={l.name} className="grid h-14 place-content-center rounded-2xl">
                   <MapAppIcon name={l.name} />
                 </a>
               )
@@ -136,12 +136,12 @@ export default function NextJobDialog({
               Edit
             </button>
           </div>
-          <button type="button" className="mt-4 min-h-12 w-full text-base font-medium text-danger" onClick={onDelete}>
+          <button type="button" className="mt-2 min-h-11 w-full text-base font-medium text-danger" onClick={onDelete}>
             Delete
           </button>
         </>
       )}
-      <button type="button" className="min-h-12 w-full text-base text-muted" onClick={onClose}>
+      <button type="button" className="min-h-11 w-full text-base text-muted" onClick={onClose}>
         Close
       </button>
     </Modal>

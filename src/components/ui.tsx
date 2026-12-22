@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } f
 import { navigate } from '../router'
 
 export const inputCls =
-  'min-h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-base text-fg placeholder:text-muted'
+  'min-h-11 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-base text-fg placeholder:text-muted'
 
 export function Screen({
   title,
@@ -18,7 +18,7 @@ export function Screen({
 }) {
   return (
     <main aria-label={title} {...swipe?.bind} className="relative mx-auto min-h-dvh max-w-md px-4 pb-16">
-      <header className="flex min-h-14 items-center gap-2">
+      <header className="flex min-h-11 items-center gap-2">
         {back && (
           <button
             type="button"
@@ -36,10 +36,10 @@ export function Screen({
   )
 }
 
-export function Section({ title, compact, children }: { title: string; compact?: boolean; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className={`${compact ? 'mt-3' : 'mt-6'} overflow-hidden rounded-b-2xl rounded-t-md bg-surface`} aria-label={title}>
-      <h2 className={`bg-title px-4 font-semibold text-title-fg ${compact ? 'py-1.5 text-base' : 'py-3 text-lg'}`}>{title}</h2>
+    <section className="mt-2 overflow-hidden rounded-b-2xl rounded-t-md bg-surface" aria-label={title}>
+      <h2 className="bg-title px-4 py-1 text-base font-semibold text-title-fg">{title}</h2>
       <div>{children}</div>
     </section>
   )
@@ -57,7 +57,7 @@ export function Field({
   htmlFor?: string
 }) {
   return (
-    <div className="mt-4">
+    <div className="mt-2">
       <label htmlFor={htmlFor} className="mb-1 block text-sm text-muted">
         {label}
       </label>
@@ -107,7 +107,7 @@ export function PrimaryButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       {...props}
-      className={`min-h-12 w-full rounded-full bg-accent px-6 text-base font-semibold text-accent-fg disabled:opacity-70 ${props.className ?? ''}`}
+      className={`min-h-11 w-full rounded-full bg-accent px-6 text-base font-semibold text-accent-fg disabled:opacity-70 ${props.className ?? ''}`}
     />
   )
 }

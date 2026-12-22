@@ -71,12 +71,12 @@ export default function PhotoPicker({
   }
 
   const action =
-    'flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-surface text-base font-medium focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-fg'
+    'flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-surface text-base font-medium focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-fg'
 
   return (
     <div>
       {photoIds.length > 0 && (
-        <ul className="mb-3 flex flex-wrap gap-2">
+        <ul className="mb-2 flex flex-wrap gap-2">
           {photoIds.map((id, i) => (
             <Thumb key={id} id={id} n={i + 1} onRemove={() => onChange(photoIds.filter((p) => p !== id))} />
           ))}

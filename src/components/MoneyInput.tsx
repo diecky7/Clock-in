@@ -23,7 +23,7 @@ export default function MoneyInput({
       inputMode="numeric"
       autoComplete="off"
       placeholder={placeholder}
-      className="min-h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-base tabular-nums text-fg placeholder:text-muted"
+      className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-base tabular-nums text-fg placeholder:text-muted"
       value={cents ? formatUSD(cents) : ''}
       onChange={(e) => {
         const digits = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_DIGITS)

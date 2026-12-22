@@ -314,7 +314,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
   if (missing) {
     return (
       <Screen title={title} back="/">
-        <p className="mt-6 text-muted">This entry no longer exists.</p>
+        <p className="mt-2 text-muted">This entry no longer exists.</p>
       </Screen>
     )
   }
@@ -323,8 +323,8 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
   if (noRealEmployer && !existing && !fixedEmployer && !sideChosen) {
     return (
       <Screen title={title} back="/">
-        <p className="mt-6 text-muted">Add an employer first.</p>
-        <button type="button" onClick={() => navigate('/settings/employer/new')} className="mt-4 min-h-12 w-full rounded-full bg-accent font-semibold text-accent-fg">
+        <p className="mt-2 text-muted">Add an employer first.</p>
+        <button type="button" onClick={() => navigate('/settings/employer/new')} className="mt-2 min-h-11 w-full rounded-full bg-accent font-semibold text-accent-fg">
           Add employer
         </button>
         <button
@@ -333,7 +333,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
             setEmployerId(SIDE_JOB_ID)
             setSideChosen(true)
           }}
-          className="mt-3 min-h-12 w-full rounded-full border border-border font-semibold"
+          className="mt-2 min-h-11 w-full rounded-full border border-border font-semibold"
         >
           Log a side job
         </button>
@@ -413,7 +413,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
         />
       </Field>
 
-      <div className="mt-6">
+      <div className="mt-2">
         <span className="mb-1 block text-sm text-muted">Location</span>
         <div className="relative">
           <input
@@ -437,7 +437,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
             >
               {list.map((p) => (
                 <li key={`${p.label}-${p.lat}-${p.lon}`} className="border-t border-border first:border-t-0">
-                  <button type="button" onClick={() => choose(p)} className="min-h-11 w-full px-3 py-2 text-left">
+                  <button type="button" onClick={() => choose(p)} className="min-h-11 w-full px-3 py-1 text-left">
                     {p.label}
                   </button>
                 </li>
@@ -458,7 +458,7 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
             {locNote}
           </p>
         )}
-        <div className="mt-3">
+        <div className="mt-2">
           <Suspense fallback={<div className="h-60 w-full rounded-2xl bg-surface" />}>
             <MapPicker value={place} onChange={setPlaceByUser} fallback={lastWorked[0] ?? allPlaces[0] ?? null} />
           </Suspense>
@@ -510,11 +510,11 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
       </div>
 
       {saveError && (
-        <p role="alert" className="mt-6 text-sm text-danger">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {saveError}
         </p>
       )}
-      <div className="mt-8">
+      <div className="mt-2">
         <PrimaryButton type="button" disabled={saving} onClick={() => void save()}>
           {saveLabel}
         </PrimaryButton>
@@ -526,14 +526,14 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
             Today's entry is {formatClock(ask.target.start.slice(11))} – {formatClock(ask.target.end.slice(11))}. This job {ask.before ? 'ends' : 'starts'}{' '}
             {formatDuration(ask.gap)} {ask.before ? 'before it' : 'later'}. How should that time count?
           </p>
-          <div className="mt-4 grid gap-2">
-            <button type="button" disabled={saving} className="min-h-12 rounded-full bg-accent px-4 font-semibold text-accent-fg" onClick={() => void save('work')}>
+          <div className="mt-2 grid gap-2">
+            <button type="button" disabled={saving} className="min-h-11 rounded-full bg-accent px-4 font-semibold text-accent-fg" onClick={() => void save('work')}>
               Count as work
             </button>
-            <button type="button" disabled={saving} className="min-h-12 rounded-full border border-border px-4 font-semibold" onClick={() => void save('break')}>
+            <button type="button" disabled={saving} className="min-h-11 rounded-full border border-border px-4 font-semibold" onClick={() => void save('break')}>
               Count as break
             </button>
-            <button type="button" className="min-h-12 px-4 text-base text-muted" onClick={() => setAsk(null)}>
+            <button type="button" className="min-h-11 px-4 text-base text-muted" onClick={() => setAsk(null)}>
               Cancel
             </button>
           </div>
@@ -545,27 +545,27 @@ export default function EntryForm({ id, initialDate }: { id?: string; initialDat
           <p className="mt-2 px-2 text-center text-base text-muted">
             You're about {formatDistance(nearby.ft)} from an address you already have. Which one should this entry use?
           </p>
-          <div className="mt-4 overflow-hidden rounded-2xl bg-bg">
-            <div className="border-b border-border px-4 py-3">
+          <div className="mt-2 overflow-hidden rounded-2xl bg-bg">
+            <div className="border-b border-border px-4 py-1">
               <p className="text-sm text-muted">Saved</p>
               <p className="text-base font-medium">{shortAddress(nearby.existing.label)}</p>
             </div>
-            <div className="px-4 py-3">
+            <div className="px-4 py-1">
               <p className="text-sm text-muted">Found here</p>
               <p className="text-base">{shortAddress(nearby.found.label)}</p>
             </div>
           </div>
-          <div className="mt-4 grid gap-2">
+          <div className="mt-2 grid gap-2">
             <button
               type="button"
-              className="min-h-12 rounded-full bg-accent px-4 font-semibold text-accent-fg"
+              className="min-h-11 rounded-full bg-accent px-4 font-semibold text-accent-fg"
               onClick={() => setPlaceByUser(nearby.existing)}
             >
               Use saved address
             </button>
             <button
               type="button"
-              className="min-h-12 rounded-full border border-border bg-bg px-4 font-medium"
+              className="min-h-11 rounded-full border border-border bg-bg px-4 font-medium"
               onClick={() => setPlaceByUser(nearby.found)}
             >
               Use new address

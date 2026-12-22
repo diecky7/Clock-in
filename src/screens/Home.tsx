@@ -75,7 +75,7 @@ function RowButton({ row, onOpen }: { row: Row; onOpen: () => void }) {
         e.preventDefault()
         onOpen()
       }}
-      className="flex min-h-14 w-full select-none items-center gap-3 px-4 text-left [-webkit-touch-callout:none]"
+      className="flex min-h-11 w-full select-none items-center gap-3 px-4 py-1 text-left [-webkit-touch-callout:none]"
     >
       <span className="w-16 shrink-0 whitespace-nowrap text-muted">{dayLabel(row.date)}</span>
       {row.kind === 'entry' ? (
@@ -343,7 +343,7 @@ export default function Home({ initialDate }: { initialDate?: string }) {
     <main aria-label="Time clock" {...swipe.bind}
       className="relative mx-auto min-h-dvh max-w-md overflow-x-clip px-4 pb-28">
       <h1 className="sr-only">Time clock</h1>
-      <header className="flex min-h-14 items-center justify-between">
+      <header className="flex min-h-11 items-center justify-between">
         <div className="flex">
           <button type="button" aria-label="Settings" className={iconBtn} onClick={() => navigate('/settings')}>
             <GearIcon />
@@ -373,7 +373,7 @@ export default function Home({ initialDate }: { initialDate?: string }) {
       <PersistenceNote />
 
       <div style={swipe.style} className="min-h-[60dvh]">
-      <div className="mt-4 flex justify-center">
+      <div className="mt-2 flex justify-center">
         <DatePicker kind={kind} from={from} current={periodStart(kind, initialDate ?? today(), weekStartsOn, anchor)} onChange={setFrom} />
       </div>
       <section aria-label="Balance" className="mt-2 text-center">
@@ -390,7 +390,7 @@ export default function Home({ initialDate }: { initialDate?: string }) {
           ))}
       </section>
 
-      <div className="mt-10 flex items-center gap-2">
+      <div className="mt-2 flex items-center gap-2">
         {(activeEmployers(employers).some((e) => !isSideJob(e.id)) || who === SIDE_JOB_ID) && (
           <div className="min-w-0 shrink">
             <Dropdown
@@ -413,7 +413,7 @@ export default function Home({ initialDate }: { initialDate?: string }) {
 
       <div className="mt-2">
         {!settled ? null : rows.length === 0 ? (
-          <p className="py-8 text-center text-muted">Nothing logged {words.this}</p>
+          <p className="py-1 text-center text-muted">Nothing logged {words.this}</p>
         ) : (
           <ul aria-label={words.this.replace(/^t/, 'T')} className="divide-y divide-border">
             {rows.map((r) => (
