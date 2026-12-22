@@ -17,19 +17,20 @@ Os valores valem no código: `src/styles/theme.css`, `src/index.css` e `src/comp
 
 ## Cores
 
+Somente preto e branco (pedido do Igor em 2026-12-22). A única cor é o vermelho de apagar.
+
 | Token | Claro | Escuro | Uso |
 |---|---|---|---|
 | `canvas` | `#000000` | `#000000` | atrás da folha |
-| `bg` | `#F2F2F7` | `#131218` | fundo da folha |
-| `surface` | `#FFFFFF` | `#1D1C22` | cartões e campos |
-| `control` | `#E4E3EA` | `#28282B` | botão em pílula |
-| `fg` | `#16161A` | `#F2F2F5` | texto |
-| `muted` | `#5F5E66` | `#A6A5AB` | valor e rótulo |
-| `icon` | `#75747C` | `#8F8E96` | ícones de linha |
-| `border` | `#E5E4EA` | `#2A292F` | divisor |
-| `accent` | `#2F71E2` | `#2F71E2` | botão primário, ligado |
-| `accent-soft` | `#1D5BC4` | `#5B8DEF` | texto de ação e foco |
-| `switch-off` | `#C9C8D0` | `#3A3941` | switch desligado |
+| `bg` | `#FFFFFF` | `#000000` | fundo da folha |
+| `surface` | `#F4F4F5` | `#18181B` | cartões e campos |
+| `control` | `#E4E4E7` | `#27272A` | botão em pílula |
+| `fg`, `accent-soft` | `#09090B` | `#FAFAFA` | texto, texto de ação e foco |
+| `muted`, `icon` | `#5F5F68` | `#A1A1AA` | valor, rótulo, ícones de linha |
+| `border` | `#E4E4E7` | `#2F2F35` | divisor |
+| `accent` | `#09090B` | `#FAFAFA` | botão primário, ligado |
+| `accent-fg` | `#FFFFFF` | `#09090B` | sobre o `accent` |
+| `switch-off` | `#D4D4D8` | `#3F3F46` | switch desligado |
 | `danger` | `#C4251C` | `#FF6B61` | apagar |
 
 ## Medidas
@@ -42,6 +43,7 @@ Os valores valem no código: `src/styles/theme.css`, `src/index.css` e `src/comp
 
 ## Regras
 
-- Azul só para ação e estado ligado. Vermelho só para apagar.
+- Sem cor: ação e estado ligado em preto (claro) ou branco (escuro). Vermelho só para apagar.
 - Ícones de linha cinza, 16px, somente em Settings.
+- Ícones dos mapas em preto e branco invertidos, com contorno no modo claro.
 - Valor à direita em cinza.

@@ -7,6 +7,11 @@ export interface Release {
 /** Newest first. Keep `package.json` version equal to the first entry. */
 export const CHANGELOG: Release[] = [
   {
+    version: '1.22.0',
+    date: '2026-12-22',
+    changes: ['Black and white again, with the same new layout', 'The map pictures have black and white swapped'],
+  },
+  {
     version: '1.21.0',
     date: '2026-12-22',
     changes: [

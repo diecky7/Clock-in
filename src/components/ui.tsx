@@ -100,7 +100,7 @@ export function Switch({
       className="grid h-11 w-14 shrink-0 place-items-center disabled:opacity-40"
     >
       <span className={`relative block h-[25px] w-14 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-switch-off'}`}>
-        <span className={`absolute top-0.5 h-[21px] w-8 rounded-full bg-white shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
+        <span className={`absolute top-0.5 h-[21px] w-8 rounded-full shadow transition-all ${checked ? 'left-[22px] bg-accent-fg' : 'left-0.5 bg-white'}`} />
       </span>
     </button>
   )
