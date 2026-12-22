@@ -110,12 +110,11 @@ export default function NextJobDialog({
           <p data-testid="next-job-address" className="px-2 py-4 text-center text-lg">
             {job.label}
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 rounded-2xl bg-bg">
             {directionLinks(job).map((l) => {
               return (
-                <a key={l.name} href={l.href} onClick={onClose} aria-label={l.name} className="grid h-20 place-content-center justify-items-center gap-1 rounded-2xl bg-bg">
+                <a key={l.name} href={l.href} onClick={onClose} aria-label={l.name} className="grid h-16 place-content-center rounded-2xl">
                   <MapAppIcon name={l.name} />
-                  <span className="text-[11px] leading-none text-muted">{l.name.split(' ')[0]}</span>
                 </a>
               )
             })}

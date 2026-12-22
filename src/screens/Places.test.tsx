@@ -103,8 +103,8 @@ describe('Places', () => {
     await user.click(await screen.findByRole('button', { name: /^Directions to/ }))
     const box = screen.getByRole('dialog')
     expect(within(box).getByRole('link', { name: 'Waze' })).toBeInTheDocument()
-    expect(within(box).getByText('Waze')).toBeInTheDocument() // short caption under the icon
-    expect(within(box).getByText('Apple')).toBeInTheDocument()
+    expect(within(box).queryByText('Waze')).not.toBeInTheDocument() // icon only, no caption
+    expect(within(box).queryByText('Apple')).not.toBeInTheDocument()
     expect(within(box).getByText('12 Main Street, Framingham, Massachusetts 01702')).toBeInTheDocument() // full, spelled out
     expect(within(box).queryByText('Address', { selector: 'h2' })).not.toBeInTheDocument() // no separate Address box
     expect(within(box).getByText('42.280000')).toBeInTheDocument()

@@ -91,7 +91,7 @@ function DirectionsDialog({
     <Modal label={`Directions to ${place.label}`} initialFocus={first} onClose={onClose}>
         <p className="px-2 pb-4 pt-1 text-center text-xl font-semibold">{fullAddress(place)}</p>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 rounded-2xl bg-bg">
           {directionLinks(place).map((l, i) => {
             return (
               <a
@@ -100,10 +100,9 @@ function DirectionsDialog({
                 href={l.href}
                 onClick={onClose}
                 aria-label={l.name}
-                className="grid h-20 place-content-center justify-items-center gap-1 rounded-2xl bg-bg"
+                className="grid h-16 place-content-center rounded-2xl"
               >
                 <MapAppIcon name={l.name} />
-                <span className="text-[11px] leading-none text-muted">{l.name.split(' ')[0]}</span>
               </a>
             )
           })}
