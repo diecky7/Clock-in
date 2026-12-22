@@ -95,3 +95,10 @@ export const RefreshIcon = () => (
     <path d="M20 4v5h-5" />
   </svg>
 )
+
+export const NextJobIcon = () => (
+  <svg {...base}>
+    <path d="M5 21V4" />
+    <path d="M5 4h12l-2.5 4L17 12H5" />
+  </svg>
+)

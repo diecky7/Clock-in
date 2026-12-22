@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChartIcon, GearIcon, PinIcon, PlusIcon, ReceiptIcon, ShareIcon } from '../components/icons'
+import { ChartIcon, GearIcon, NextJobIcon, PinIcon, PlusIcon, ReceiptIcon, ShareIcon } from '../components/icons'
+import NextJobDialog from '../components/NextJobDialog'
 import { RowMenu, type MenuTarget } from '../components/RowMenu'
 import PersistenceNote from '../components/PersistenceNote'
 import { useWeekSwipe } from '../components/useWeekSwipe'
@@ -9,7 +10,8 @@ import { formatUSD } from '../domain/money'
 import { computeWeek } from '../domain/pay'
 import { formatClock, formatDuration, shiftMinutes } from '../domain/time'
 import { today } from '../domain/today'
-import type { Account, Employer, Expense, Payment, TimeEntry } from '../domain/types'
+import type { Account, Employer, Expense, NextJob, Payment, TimeEntry } from '../domain/types'
+import { shortAddress } from '../location/address'
 import { balanceCents, itemStates, itemValues, type OwedItem } from '../domain/payments'
 import PaymentDialog from '../components/PaymentDialog'
 import OpenDialog from '../components/OpenDialog'
@@ -120,6 +122,9 @@ export default function Home({ initialDate }: { initialDate?: string }) {
   // Everything still owed to him, on every date: the balance the Receive payment form works from.
   const [owedAll, setOwedAll] = useState<OwedItem[]>([])
   const [accounts, setAccounts] = useState<Account[]>([])
+  // The next job's address (from his schedule) and the addresses offered while typing it.
+  const [nextJob, setNextJob] = useState<NextJob | undefined>()
+  const [showNext, setShowNext] = useState<{ known: NextJob[] } | null>(null)
   // Every payment that touched the row tapped (newest first) and which one is shown.
   const [viewing, setViewing] = useState<{ list: Payment[]; i: number } | null>(null)
   const [showOpen, setShowOpen] = useState(false)
@@ -170,6 +175,7 @@ export default function Home({ initialDate }: { initialDate?: string }) {
       setPayments(pays)
       setOwedAll(owedNow)
       setAccounts(s.accounts ?? [])
+      setNextJob(s.nextJob)
       setLoadedFor(k)
     },
     [weekStartsOn],
@@ -329,6 +335,10 @@ export default function Home({ initialDate }: { initialDate?: string }) {
     setConfirming(false)
   }
   const iconBtn = 'grid size-11 place-items-center rounded-full'
+  async function openNext() {
+    const known = await repo.listAllPlaces().catch(() => [])
+    setShowNext({ known: known.map((p) => ({ label: shortAddress(p.label), lat: p.lat, lon: p.lon })) })
+  }
   return (
     <main aria-label="Time clock" {...swipe.bind}
       className="relative mx-auto min-h-dvh max-w-md overflow-x-clip px-4 pb-28">
@@ -337,6 +347,15 @@ export default function Home({ initialDate }: { initialDate?: string }) {
         <div className="flex">
           <button type="button" aria-label="Settings" className={iconBtn} onClick={() => navigate('/settings')}>
             <GearIcon />
+          </button>
+          <button
+            type="button"
+            aria-label={nextJob ? `Tomorrow's job: ${nextJob.label}` : "Tomorrow's job"}
+            className={`${iconBtn} relative`}
+            onClick={() => void openNext()}
+          >
+            <NextJobIcon />
+            {nextJob && <span aria-hidden className="absolute right-2 top-2 size-2 rounded-full bg-accent" />}
           </button>
         </div>
         <div className="flex">
@@ -426,6 +445,31 @@ export default function Home({ initialDate }: { initialDate?: string }) {
         <NewChoiceSheet
           onClose={() => setChoosing(false)}
           paymentPath={who === ALL_EMPLOYERS ? '/payment/new' : `/payment/new?employer=${who}`}
+        />
+      )}
+      {showNext && (
+        <NextJobDialog
+          job={nextJob}
+          known={showNext.known}
+          onClose={() => setShowNext(null)}
+          onSave={(job) => {
+            setShowNext(null)
+            const prev = nextJob
+            void (async () => {
+              await repo.setNextJob(job)
+              setNextJob(job)
+              offerUndo('Job address saved', () => repo.setNextJob(prev))
+            })()
+          }}
+          onDelete={() => {
+            setShowNext(null)
+            const prev = nextJob
+            void (async () => {
+              await repo.setNextJob(undefined)
+              setNextJob(undefined)
+              offerUndo('Job address deleted', () => repo.setNextJob(prev))
+            })()
+          }}
         />
       )}
       {showOpen && (

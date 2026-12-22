@@ -7,6 +7,14 @@ export interface Release {
 /** Newest first. Keep `package.json` version equal to the first entry. */
 export const CHANGELOG: Release[] = [
   {
+    version: '1.18.0',
+    date: '2026-12-21',
+    changes: [
+      "Home: a flag button holds tomorrow's job address, with Apple Maps, Google Maps and Waze; you can edit or delete it",
+      'Places shows the last 2 addresses you worked at first',
+    ],
+  },
+  {
     version: '1.17.0',
     date: '2026-12-17',
     changes: [

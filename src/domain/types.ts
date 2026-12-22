@@ -46,10 +46,19 @@ export interface Expense {
   photoIds: string[]
 }
 export type DaySchedule = { in: string; out: string; breakMin: number } | null
+/** An address to drive to; without a point the map apps search its text. */
+export interface NextJob {
+  label: string
+  lat?: number
+  lon?: number
+}
+
 export interface Settings {
   weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6
   schedule: DaySchedule[]
   recentPlaces: Place[]
+  /** The next job from his schedule: one address, replaced or deleted by hand. */
+  nextJob?: NextJob
   /** How many recent addresses a new entry lists (0–10). Default 2. */
   recentAddressCount?: number
   /** Ask which address to use when a new entry starts this close to a saved one. 0 = off, default 500. */

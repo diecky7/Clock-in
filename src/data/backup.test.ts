@@ -151,6 +151,13 @@ describe('backup', () => {
     expect((await (await getDb()).get('settings', SETTINGS_KEY))?.recentAddressCount).toBeUndefined()
   })
 
+  it("keeps the next job's address, and rejects a malformed one", async () => {
+    const nextJob = { label: '9 Oak Ave', lat: 1, lon: 2 }
+    await importBackup(blob({ ...validDoc(), settings: { ...settings, nextJob } }))
+    expect((await (await getDb()).get('settings', SETTINGS_KEY))?.nextJob).toEqual(nextJob)
+    await expectRejectedUnchanged(blob({ ...validDoc(), settings: { ...settings, nextJob: { label: 5 } } }))
+  })
+
   it('rejects an entry with a date-only start', async () => {
     await expectRejectedUnchanged(blob({ ...validDoc(), entries: [{ ...entry('t9'), start: '2026-10-05' }] }))
   })

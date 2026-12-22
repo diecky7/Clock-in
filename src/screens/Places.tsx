@@ -195,6 +195,8 @@ function DirectionsDialog({
 
 export default function Places() {
   const [places, setPlaces] = useState<Place[] | null>(null)
+  // The two addresses he worked at last, shown first.
+  const [lastJobs, setLastJobs] = useState<string[]>([])
   const [employers, setEmployers] = useState<Employer[]>([])
   const [picked, setPicked] = useState<Place | null>(null)
   const [filter, setFilter] = useState('')
@@ -210,9 +212,10 @@ export default function Places() {
   useEffect(() => {
     let alive = true
     const load = () =>
-      void Promise.all([repo.listAllPlaces(), repo.listEmployers()])
-        .then(([all, emps]) => {
+      void Promise.all([repo.listAllPlaces(), repo.listEmployers(), repo.listPlacesAndServices()])
+        .then(([all, emps, { lastWorked }]) => {
           if (!alive) return
+          setLastJobs(lastWorked.slice(0, 2).map((p) => placeKey(p.label)))
           setPlaces(all)
           setEmployers(emps)
         })
@@ -228,6 +231,25 @@ export default function Places() {
   const q = filter.trim().toLowerCase()
   const shown = (places ?? []).filter((p) => !q || shortAddress(p.label).toLowerCase().includes(q))
 
+  // While he searches it is one list; otherwise the last two worked come first, each address shown once.
+  const recent = q ? [] : lastJobs.flatMap((key) => shown.find((p) => placeKey(p.label) === key) ?? [])
+  const others = shown.filter((p) => !recent.includes(p))
+
+  const list = (label: string, items: Place[]) => (
+    <ul aria-label={label} className="mt-2 divide-y divide-border overflow-hidden rounded-2xl bg-surface">
+      {items.map((p) => (
+        <li key={`${p.label}-${p.lat}-${p.lon}`} className="flex min-h-16 items-center gap-1 py-2 pl-4 pr-2">
+          <button type="button" aria-label={`Directions to ${p.label}`} className="min-h-11 flex-1 text-left" onClick={() => setPicked(p)}>
+            {p.label}
+          </button>
+          <button type="button" aria-label={`Copy address: ${p.label}`} onClick={() => void copy(p)} className="grid size-11 shrink-0 place-items-center rounded-full">
+            {copied === p.label ? <span className="text-xs font-medium">Copied</span> : <CopyIcon />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+
   return (
     <Screen title="Places" back="/">
       {places && places.length > 6 && (
@@ -241,28 +263,14 @@ export default function Places() {
         />
       )}
       {places && places.length === 0 && <p className="mt-8 text-center text-muted">No addresses yet</p>}
-      <ul className="mt-3 divide-y divide-border overflow-hidden rounded-2xl bg-surface">
-        {shown.map((p) => (
-          <li key={`${p.label}-${p.lat}-${p.lon}`} className="flex min-h-16 items-center gap-1 py-2 pl-4 pr-2">
-            <button
-              type="button"
-              aria-label={`Directions to ${p.label}`}
-              className="min-h-11 flex-1 text-left"
-              onClick={() => setPicked(p)}
-            >
-              {p.label}
-            </button>
-            <button
-              type="button"
-              aria-label={`Copy address: ${p.label}`}
-              onClick={() => void copy(p)}
-              className="grid size-11 shrink-0 place-items-center rounded-full"
-            >
-              {copied === p.label ? <span className="text-xs font-medium">Copied</span> : <CopyIcon />}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {recent.length > 0 && (
+        <>
+          <h2 className="mt-3 px-2 text-sm text-muted">{recent.length === 1 ? 'Last job' : 'Last 2 jobs'}</h2>
+          {list('Last jobs', recent)}
+          {others.length > 0 && <h2 className="mt-5 px-2 text-sm text-muted">Other addresses</h2>}
+        </>
+      )}
+      {others.length > 0 && list('Addresses', others)}
       {places && places.length > 0 && shown.length === 0 && <p className="mt-6 text-center text-muted">No matches</p>}
       {picked && (
         <DirectionsDialog

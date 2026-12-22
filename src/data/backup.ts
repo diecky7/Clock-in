@@ -94,6 +94,8 @@ const validSettings = (r: unknown): r is Settings =>
   (r.biweeklyStart === undefined || isDate(r.biweeklyStart)) &&
   (r.hiddenPlaces === undefined || (isArr(r.hiddenPlaces) && r.hiddenPlaces.every(isStr))) &&
   (r.sideJobRateCents === undefined || isCents(r.sideJobRateCents)) &&
+  (r.nextJob === undefined ||
+    (isObj(r.nextJob) && isStr(r.nextJob.label) && (r.nextJob.lat === undefined || isNum(r.nextJob.lat)) && (r.nextJob.lon === undefined || isNum(r.nextJob.lon)))) &&
   (r.accounts === undefined || (isArr(r.accounts) && r.accounts.every((a) => isObj(a) && isStr(a.id) && isStr(a.name))))
 const validPayment = (r: unknown): r is Payment =>
   isObj(r) && isStr(r.id) && isDate(r.date) &&

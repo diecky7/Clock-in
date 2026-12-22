@@ -4,7 +4,7 @@ import { lastWorkedPlaces, placesOf } from '../location/recents'
 import { gapMinutes, mergeDay, mergeTarget, type GapChoice } from '../domain/merge'
 import { SIDE_JOB } from '../domain/employers'
 import { itemStates, itemValues, owedItems, type OwedItem } from '../domain/payments'
-import type { Account, Employer, Expense, Payment, Place, Settings, TimeEntry } from '../domain/types'
+import type { Account, Employer, Expense, Payment, Place, Settings, TimeEntry, NextJob } from '../domain/types'
 import {
   getDb,
   type PhotoRecord,
@@ -64,6 +64,12 @@ export async function latestSideJobEntry(): Promise<TimeEntry | undefined> {
 }
 
 /** Address list and service suggestions for the entry form, from one pass over the entries. */
+/** Sets the next job's address, or clears it. */
+export async function setNextJob(job: NextJob | undefined): Promise<void> {
+  const { nextJob: _old, ...rest } = await getSettings()
+  await saveSettings(job ? { ...rest, nextJob: job } : rest)
+}
+
 export async function listPlacesAndServices(): Promise<{ places: Place[]; lastWorked: Place[]; services: string[] }> {
   const [settings, entries] = await Promise.all([getSettings(), (await getDb()).getAll(STORE_ENTRIES)])
   return { places: placesFrom(settings, entries), lastWorked: lastWorkedPlaces(entries, settings), services: servicesFrom(entries) }
